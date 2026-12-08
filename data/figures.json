@@ -1,0 +1,318 @@
+[
+  {
+    "label": "Figure 1.5.1",
+    "page": 8,
+    "caption": "The iterative machine learning workflow. The test set is used only once, after all tuning is complete.",
+    "image": "data/figures/fig_1_5_1.png",
+    "description": "Figure 1.5.1 illustrates the iterative machine learning workflow using a flowchart diagram. The sequence begins with 'Define problem', moving linearly through 'Collect & clean data', 'Engineer features', and 'Train model'. The process then evaluates performance on a validation set and proceeds to 'Tune hyperparameters', which loops back directly to retraining the model. Once tuned, the model undergoes a single 'Final test set check' before reaching 'Deploy & monitor'. From deployment, a dashed orange arrow labeled 'new data' feeds back into data collection, highlighting the continuous, cyclic nature of real-world ML systems.",
+    "keywords": [
+      "iterative machine learning workflow",
+      "ML pipeline flowchart",
+      "hyperparameter tuning loop",
+      "validation set evaluation",
+      "final test set check",
+      "deployment and monitoring",
+      "data collection feedback loop"
+    ],
+    "model": "gemini-3.5-flash"
+  },
+  {
+    "label": "Figure 2.2.1",
+    "page": 12,
+    "caption": "Left: Gaussian curves with different means and spreads. Right: contours of a twodimensional Gaussian with strongly correlated features.",
+    "image": "data/figures/fig_2_2_1.png",
+    "description": "Figure 2.2.1 displays two plots comparing univariate and bivariate Gaussian distributions. The left plot shows 'Univariate Gaussian densities' with probability density on the vertical axis (0.0 to 0.5) against x on the horizontal axis (-6 to 6). It compares three parameter settings: mean mu=0, sigma=1 (standard normal, blue); mu=0, sigma=2 (broader curve, orange); and mu=2, sigma=0.7 (shifted peak, green). The right plot shows contour lines for a 'Bivariate Gaussian, rho = 0.7' plotted on x1 (-2 to 2) and x2 (-3 to 3) axes. The key takeaway is demonstrating how mean shifts distribution center, standard deviation controls spread, and correlation parameter rho skews multi-variable distributions along a positive diagonal.",
+    "keywords": [
+      "Univariate Gaussian densities",
+      "Bivariate Gaussian distribution",
+      "standard deviation",
+      "mean parameter",
+      "correlation coefficient rho",
+      "probability density function",
+      "contour plot"
+    ],
+    "model": "gemini-3.5-flash"
+  },
+  {
+    "label": "Figure 2.3.1",
+    "page": 13,
+    "caption": "Gradient descent on a long, narrow valley. A modest learning rate (left) converges smoothly to the minimum (star); a large one (right) zig-zags across the valley.",
+    "image": "data/figures/fig_2_3_1.png",
+    "description": "This figure illustrates the impact of different learning rates on gradient descent optimization within a narrow, elliptical loss landscape. Both panels plot weight w1 on the horizontal axis and weight w2 on the vertical axis, with range ticks from -3 to 3 and concentric elliptical contour lines centered at (0, 0), marked by a red star. The left plot demonstrates a modest learning rate of eta = 0.1, showing a smooth trajectory directly converging toward the minimum. The right plot depicts a higher learning rate of eta = 0.6, where the path severely oscillates back and forth across the narrow valley before slowly settling at the center.",
+    "keywords": [
+      "gradient descent",
+      "learning rate eta",
+      "loss landscape contour plot",
+      "optimization trajectory",
+      "narrow valley convergence",
+      "oscillatory update path",
+      "weights w1 and w2"
+    ],
+    "model": "gemini-3.5-flash"
+  },
+  {
+    "label": "Figure 3.2.1",
+    "page": 16,
+    "caption": "A least-squares line fitted to 30 noisy observations. The dotted segments are residuals; the fitted line makes the sum of their squares as small as possible.",
+    "image": "data/figures/fig_3_2_1.png",
+    "description": "This scatter plot illustrates a linear regression model fitted to 30 noisy data points. The horizontal axis represents Feature x (ranging from 0 to 10), and the vertical axis represents Target y (ranging from 5 to 25). Blue circular markers denote the observations, while a solid orange line shows the fitted linear equation, y-hat = 1.91x + 3.43. Vertical dotted gray line segments connect each observed data point to the regression line, highlighting the residuals or prediction errors. The main takeaway is how ordinary least-squares minimizes these vertical residual distances to find the optimal linear trend line.",
+    "keywords": [
+      "linear regression",
+      "least-squares line",
+      "residuals",
+      "scatter plot",
+      "fitted line equation",
+      "Feature x",
+      "Target y",
+      "prediction error"
+    ],
+    "model": "gemini-3.5-flash"
+  },
+  {
+    "label": "Figure 3.3.1",
+    "page": 17,
+    "caption": "Polynomial regression of increasing degree. The dashed curve is the true underlying pattern.",
+    "image": "data/figures/fig_3_3_1.png",
+    "description": "Figure 3.3.1 demonstrates polynomial regression of increasing degree across three subplots comparing fitted orange solid curves against blue scatter points and a true underlying dashed function curve. Each subplot displays x on the horizontal axis from 0.0 to 1.0 and y on the vertical axis from -1 to 1. The left panel, labeled 'Degree 1 (underfit)', shows a straight line failing to capture the nonlinear trend. The middle panel, 'Degree 3 (good fit)', shows a smooth cubic curve closely tracking the underlying true function. The right panel, 'Degree 12 (overfit)', illustrates high-frequency oscillations that fit noisy sample points precisely but generalize poorly. The takeaway is that increasing model complexity improves fit up to a point, beyond which it causes overfitting.",
+    "keywords": [
+      "polynomial regression",
+      "underfitting",
+      "good fit",
+      "overfitting",
+      "model complexity",
+      "Degree 1",
+      "Degree 3",
+      "Degree 12",
+      "bias-variance tradeoff"
+    ],
+    "model": "gemini-3.5-flash"
+  },
+  {
+    "label": "Figure 3.4.1",
+    "page": 18,
+    "caption": "As complexity grows, bias falls and variance rises. Error on new data is lowest in between.",
+    "image": "data/figures/fig_3_4_1.png",
+    "description": "Figure 3.4.1 illustrates the classic bias-variance trade-off in machine learning. The horizontal axis represents Model complexity, increasing to the right, while the vertical axis represents Error ranging from 0.0 to 1.4. As model complexity increases, squared bias (Bias²) steadily decreases while Variance increases. The total Expected test error curve forms a U-shape, reaching its minimum at an intermediate model complexity labeled as the sweet spot, marked by a vertical dashed line. A dotted baseline near the bottom represents Irreducible noise. The primary takeaway is that optimal test performance requires balancing model simplicity and flexibility to minimize total expected error.",
+    "keywords": [
+      "bias variance tradeoff",
+      "model complexity",
+      "expected test error",
+      "bias squared",
+      "variance",
+      "irreducible noise",
+      "sweet spot",
+      "overfitting and underfitting"
+    ],
+    "model": "gemini-3.5-flash"
+  },
+  {
+    "label": "Figure 4.1.1",
+    "page": 21,
+    "caption": "Left: the sigmoid function. Right: probability of class 1 predicted by logistic regression on two groups of points; the black line is the decision boundary at probability one half.",
+    "image": "data/figures/fig_4_1_1.png",
+    "description": "Figure 4.1.1 illustrates the logistic regression model split into two plots. The left plot displays the standard S-shaped sigmoid function, defined as sigma(z) = 1 / (1 + e^-z), mapping input values of z from -5 to 5 onto output probabilities between 0.0 and 1.0, crossing 0.5 at z = 0. The right plot shows a 2D feature space with axes x1 and x2 ranging from -4 to 4, displaying binary classification data points. A linear decision boundary divides two clusters, while a color gradient bar indicates predicted class 1 probabilities ranging from 0.00 to 0.90.",
+    "keywords": [
+      "sigmoid function",
+      "logistic regression",
+      "binary classification",
+      "decision boundary",
+      "probability mapping",
+      "feature space",
+      "activation function"
+    ],
+    "model": "gemini-3.5-flash"
+  },
+  {
+    "label": "Figure 5.2.1",
+    "page": 25,
+    "caption": "Five-fold cross-validation. Every example is used for validation exactly once.",
+    "image": "data/figures/fig_5_2_1.png",
+    "description": "This diagram illustrates the process of five-fold cross-validation across five sequential iterations labeled Round 1 through Round 5. The dataset is divided into five equal segments. In each round, four segments act as the light-blue training fold, while one distinct segment acts as the orange validation fold, yielding individual performance measures labeled score 1 through score 5. A legend at the top defines the light-blue bar segments as the training fold and orange as the validation fold. The summary text at the bottom highlights that the overall cross-validation score is calculated as the average of these five individual scores.",
+    "keywords": [
+      "five-fold cross-validation",
+      "k-fold cross validation",
+      "validation fold",
+      "training fold",
+      "model evaluation",
+      "cross-validation score",
+      "dataset partitioning"
+    ],
+    "model": "gemini-3.5-flash"
+  },
+  {
+    "label": "Figure 5.3.1",
+    "page": 27,
+    "caption": "ROC curves for two classifiers on the same test data.",
+    "image": "data/figures/fig_5_3_1.png",
+    "description": "Figure 5.3.1 displays ROC curves comparing two machine learning classifiers evaluated on identical test data. The x-axis represents the False positive rate ranging from 0.0 to 1.0, and the y-axis represents the True positive rate ranging from 0.0 to 1.0. A dashed diagonal baseline represents a Random guess. The blue curve corresponds to Logistic regression, achieving an AUC of 0.86. The orange curve represents k-NN with k=15, achieving a higher AUC of 0.95. The takeaway is that k-NN outperforms logistic regression on this dataset by maintaining higher true positive rates at lower false positive rates.",
+    "keywords": [
+      "ROC curves",
+      "classifier comparison",
+      "False positive rate",
+      "True positive rate",
+      "Logistic regression",
+      "k-NN classifier",
+      "AUC score",
+      "Random guess baseline"
+    ],
+    "model": "gemini-3.5-flash"
+  },
+  {
+    "label": "Figure 5.5.1",
+    "page": 27,
+    "caption": "Training and validation loss during training. The widening gap after the dashed line signals overfitting.",
+    "image": "data/figures/fig_5_5_1.png",
+    "description": "Figure 5.5.1 illustrates training loss and validation loss over 100 epochs. The horizontal x-axis represents Epoch (ranging from 0 to 100 in intervals of 20), while the vertical y-axis represents Loss (ranging from 0.0 to 1.2). A blue curve depicts training loss continually decreasing toward zero, while an orange curve shows validation loss initially decreasing, then flattening, and slightly increasing around epoch 75 to 80. A vertical dashed black line near epoch 76 labeled 'early stop' marks the optimal point to halt training before overfitting causes the validation loss to rise.",
+    "keywords": [
+      "training loss",
+      "validation loss",
+      "early stopping",
+      "overfitting curve",
+      "loss vs epoch graph",
+      "machine learning regularization",
+      "model training performance"
+    ],
+    "model": "gemini-3.5-flash"
+  },
+  {
+    "label": "Figure 6.1.1",
+    "page": 29,
+    "caption": "Decision regions of k-NN on two interleaved crescents. One neighbour overfits; seventyfive oversmooth.",
+    "image": "data/figures/fig_6_1_1.png",
+    "description": "This figure illustrates the decision regions of a k-nearest neighbors (k-NN) classifier on a two-class dataset consisting of two interleaved crescents, with blue and red data points. It shows three subplots corresponding to different neighborhood sizes: k = 1, k = 15, and k = 75. The plot for k = 1 exhibits complex, jagged decision boundaries that overfit the training noise. Setting k = 15 produces a smoother, more balanced boundary. Increasing k to 75 oversmooths the boundary, leading to underfitting. The key takeaway is how the hyperparameter k controls model complexity, balancing overfitting and underfitting in classification.",
+    "keywords": [
+      "k-nearest neighbors",
+      "decision regions",
+      "interleaved crescents",
+      "overfitting",
+      "underfitting",
+      "hyperparameter tuning",
+      "model complexity",
+      "classification"
+    ],
+    "model": "gemini-3.5-flash"
+  },
+  {
+    "label": "Figure 7.1.1",
+    "page": 33,
+    "caption": "A two-level decision tree for loan approval. Every path from the root to a leaf is a readable rule.",
+    "image": "data/figures/fig_7_1_1.png",
+    "description": "Figure 7.1.1 presents a two-level decision tree for a loan approval process. The root node evaluates 'Income above 40k?'. If 'no', the tree splits to a secondary decision node asking 'Has guarantor?', leading to leaf node outcomes of 'Approve' for 'yes' and 'Reject' for 'no'. If the root decision is 'yes', the tree evaluates 'Debt ratio above 0.45?', resulting in 'Reject' for 'yes' and 'Approve' for 'no'. The takeaway is how decision trees use sequential, readable rules to classify instances based on feature thresholds.",
+    "keywords": [
+      "two-level decision tree",
+      "loan approval diagram",
+      "decision nodes",
+      "leaf node outcomes",
+      "income threshold",
+      "debt ratio condition",
+      "guarantor evaluation",
+      "binary decision tree"
+    ],
+    "model": "gemini-3.5-flash"
+  },
+  {
+    "label": "Figure 7.1.2",
+    "page": 34,
+    "caption": "Three impurity measures for a two-class group, as the proportion of one class varies.",
+    "image": "data/figures/fig_7_1_2.png",
+    "description": "This line plot compares three common impurity measures for a two-class classification group: Entropy in bits, Gini impurity scaled by 2, and Misclassification error. The horizontal axis represents the proportion of class 1, denoted as p, ranging from 0.0 to 1.0. The vertical axis represents impurity, ranging from 0.0 to 1.0. All three measures show zero impurity at pure nodes (p = 0.0 or 1.0) and peak impurity at a balanced mix (p = 0.5). Entropy and scaled Gini curves are smooth parabolas, while misclassification forms a linear peak at 0.5. Readers use this to compare node splitting criteria for decision trees.",
+    "keywords": [
+      "impurity measures",
+      "entropy",
+      "gini impurity",
+      "misclassification error",
+      "decision trees",
+      "class proportion",
+      "binary classification"
+    ],
+    "model": "gemini-3.5-flash"
+  },
+  {
+    "label": "Figure 7.3.1",
+    "page": 36,
+    "caption": "Left: a linear SVM with its margin (dashed) and support vectors (circled). Right: a kernel SVM drawing a curved boundary between two interleaved crescents.",
+    "image": "data/figures/fig_7_3_1.png",
+    "description": "This figure compares linear and non-linear classification using Support Vector Machines across two plots with x1 and x2 axes. The left plot shows a maximum-margin hyperplane with a linear decision boundary, dashed margin lines, and circled support vectors separating blue and red data points. The right plot illustrates an RBF kernel boundary creating a complex, non-linear decision surface for intertwined crescent-shaped data categories. The key takeaway is that kernel methods allow SVMs to successfully separate non-linearly separable data by mapping features into higher-dimensional spaces.",
+    "keywords": [
+      "Support Vector Machine",
+      "Linear SVM",
+      "RBF kernel boundary",
+      "Maximum-margin hyperplane",
+      "Support vectors",
+      "Decision boundary",
+      "Kernel methods",
+      "Classification"
+    ],
+    "model": "gemini-3.5-flash"
+  },
+  {
+    "label": "Figure 8.1.1",
+    "page": 39,
+    "caption": "A fully connected network with three inputs, two hidden layers of four units, and two outputs. Every arrow carries its own learned weight—46 parameters in all, including biases.",
+    "image": "data/figures/fig_8_1_1.png",
+    "description": "This diagram illustrates a fully connected feedforward neural network comprising four distinct vertical layers. Labeled from left to right, the architecture features an input layer with three nodes, followed by two hidden layers labeled Hidden 1 and Hidden 2 containing four nodes each, and finally an output layer containing two orange nodes. Directed arrows show dense, all-to-all connections passing signals between adjacent layers. The main takeaway for the reader is visualizing the structural layout, node counts, and dense connectivity patterns of a multi-layer perceptron.",
+    "keywords": [
+      "fully connected network",
+      "neural network architecture",
+      "hidden layers",
+      "input layer",
+      "output layer",
+      "feedforward network",
+      "node connectivity"
+    ],
+    "model": "gemini-3.5-flash"
+  },
+  {
+    "label": "Figure 8.2.1",
+    "page": 39,
+    "caption": "Common activation functions.",
+    "image": "data/figures/fig_8_2_1.png",
+    "description": "This figure displays four common activation functions used in neural networks: Sigmoid, tanh, ReLU, and Leaky ReLU. The horizontal axis represents the input value z, ranging from -4 to 4, while the vertical axis shows output values spanning from -1 to 3. The plot illustrates the distinct mathematical behaviors of each function, highlighting how Sigmoid and tanh saturate at bounded limits, whereas ReLU and Leaky ReLU scale linearly for positive inputs. The main takeaway is how different activation functions introduce non-linearities and handle negative inputs.",
+    "keywords": [
+      "activation functions",
+      "sigmoid function",
+      "tanh function",
+      "ReLU",
+      "Leaky ReLU",
+      "neural networks",
+      "non-linearities"
+    ],
+    "model": "gemini-3.5-flash"
+  },
+  {
+    "label": "Figure 9.1.1",
+    "page": 43,
+    "caption": "k-means with three clusters. Crosses mark the centroids after 1, 2 and 10 rounds; starting from a poor position, they quickly migrate to the true groups.",
+    "image": "data/figures/fig_9_1_1.png",
+    "description": "This figure illustrates the progression of the k-means clustering algorithm operating on a two-dimensional dataset with three distinct clusters. It displays three scatter plots titled After 1 iteration, After 2 iterations, and After 10 iterations. Each plot features data points colored in grey, light green, and teal to represent cluster membership, alongside bold black crosses marking the moving centroids. The key takeaway is how the algorithm iteratively updates centroid positions over multiple rounds, successfully converging toward the center of each natural data grouping by the tenth iteration.",
+    "keywords": [
+      "k-means clustering",
+      "clustering algorithm",
+      "centroids",
+      "unsupervised learning",
+      "data points",
+      "cluster convergence",
+      "machine learning textbook",
+      "iterative optimization"
+    ],
+    "model": "gemini-3.5-flash"
+  },
+  {
+    "label": "Figure 9.3.1",
+    "page": 45,
+    "caption": "Left: the two principal directions of correlated two-dimensional data. Right: explained variance for small images of handwritten digits; about 20 of the 64 components retain 90% of the variation.",
+    "image": "data/figures/fig_9_3_1.png",
+    "description": "This figure illustrates principal component analysis using two plots. The left scatter plot, titled \"Principal directions,\" shows correlated two-dimensional data mapped along axes labeled x1 and x2, with orthogonal arrow vectors marking principal components PC1 and PC2. The right plot is a scree plot for 8x8 digit images, showing the explained variance ratio versus the component number from 0 to 60. It includes bars for individual component variance and an orange curve for cumulative explained variance, illustrating how dimensionality reduction retains data variance.",
+    "keywords": [
+      "principal component analysis",
+      "PCA",
+      "scree plot",
+      "explained variance ratio",
+      "principal directions",
+      "cumulative variance",
+      "dimensionality reduction",
+      "digit images"
+    ],
+    "model": "gemini-3.5-flash"
+  }
+]

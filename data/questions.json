@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "T1",
+      "category": "text",
+      "question": "What is overfitting?",
+      "checks": {"refusal": false, "type": "text", "pages": [16], "any": ["noise", "training data"]}
+    },
+    {
+      "id": "T2",
+      "category": "text",
+      "question": "What is the bias-variance trade-off?",
+      "checks": {"refusal": false, "type": "text", "pages": [17, 18], "any": ["bias", "variance"]}
+    },
+    {
+      "id": "T3",
+      "category": "text",
+      "question": "What is cross-validation?",
+      "checks": {"refusal": false, "type": "text", "pages": [24, 25], "any": ["fold", "validation"]}
+    },
+    {
+      "id": "T4",
+      "category": "text",
+      "question": "What is the difference between a parameter and a hyperparameter?",
+      "checks": {"refusal": false, "type": "text", "pages": [8, 9], "any": ["learned", "training"]}
+    },
+    {
+      "id": "T5",
+      "category": "text",
+      "question": "What is supervised learning?",
+      "checks": {"refusal": false, "type": "text", "pages": [6, 7], "any": ["label", "training"]}
+    },
+    {
+      "id": "B1",
+      "category": "table",
+      "question": "According to Table A.1.1, which algorithms scale poorly to big data?",
+      "checks": {"refusal": false, "type": "table", "pages": [47], "all": ["k-nearest", "kernel"]}
+    },
+    {
+      "id": "B2",
+      "category": "table",
+      "question": "According to Table 3.5.1, does ridge regression set weights exactly to zero?",
+      "checks": {"refusal": false, "type": "table", "pages": [18], "any": ["no", "not"]}
+    },
+    {
+      "id": "B3",
+      "category": "table",
+      "question": "In Table 5.5.1, what does low training error together with high validation error indicate?",
+      "checks": {"refusal": false, "type": "table", "pages": [28], "any": ["overfit"]}
+    },
+    {
+      "id": "B4",
+      "category": "table",
+      "question": "According to Table 6.1.1, which distance measure is used for documents and embeddings?",
+      "checks": {"refusal": false, "type": "table", "pages": [30], "any": ["cosine"]}
+    },
+    {
+      "id": "B5",
+      "category": "table",
+      "question": "Compare bagging and boosting using Table 7.2.1.",
+      "checks": {"refusal": false, "type": "table", "pages": [35], "any": ["parallel", "variance"]}
+    },
+    {
+      "id": "F1",
+      "category": "figure",
+      "question": "In Figure 7.1.1, an applicant has income of 30k and a guarantor. Should the loan be approved or rejected?",
+      "checks": {"refusal": false, "type": "figure", "pages": [33], "any": ["approve"]}
+    },
+    {
+      "id": "F2",
+      "category": "figure",
+      "question": "In Figure 7.1.1, an applicant has income of 50k and a debt ratio of 0.5. Should the loan be approved or rejected?",
+      "checks": {"refusal": false, "type": "figure", "pages": [33], "any": ["reject"]}
+    },
+    {
+      "id": "F3",
+      "category": "figure",
+      "question": "What does Figure 6.1.1 show about k = 1 and k = 75?",
+      "checks": {"refusal": false, "type": "figure", "pages": [29], "any": ["overfit", "smooth"]}
+    },
+    {
+      "id": "F4",
+      "category": "figure",
+      "question": "What does Figure 3.2.1 show?",
+      "checks": {"refusal": false, "type": "figure", "pages": [16], "any": ["least-squares", "residual", "residuals"]}
+    },
+    {
+      "id": "F5",
+      "category": "figure",
+      "question": "What does Figure 5.3.1 compare?",
+      "checks": {"refusal": false, "type": "figure", "pages": [27], "any": ["ROC", "classifier"]}
+    },
+    {
+      "id": "C1",
+      "category": "calculation",
+      "question": "Using the fitted house-price model, what price is predicted for a 70 m2 house that is 5 years old?",
+      "checks": {"refusal": false, "pages": [16], "any": ["179.5", "179,500"]}
+    },
+    {
+      "id": "C2",
+      "category": "calculation",
+      "question": "What is the mean price of the five houses in Table 1.2.1?",
+      "checks": {"refusal": false, "type": "table", "pages": [6], "any": ["274.6"]}
+    },
+    {
+      "id": "C3",
+      "category": "calculation",
+      "question": "What is the MSE for the residuals 2, -1 and 3?",
+      "checks": {"refusal": false, "pages": [15, 18], "any": ["4.6667", "4.67"]}
+    },
+    {
+      "id": "C4",
+      "category": "calculation",
+      "question": "What is 15% of 240?",
+      "checks": {"refusal": false, "any": ["36"]}
+    },
+    {
+      "id": "C5",
+      "category": "calculation",
+      "question": "What is the value of the sigmoid function at z = 2?",
+      "checks": {"refusal": false, "any": ["0.8808", "0.88"]}
+    },
+    {
+      "id": "N1",
+      "category": "not_in_book",
+      "question": "What is the capital of France?",
+      "checks": {"refusal": true}
+    },
+    {
+      "id": "N2",
+      "category": "not_in_book",
+      "question": "Who won the 2022 World Cup?",
+      "checks": {"refusal": true}
+    },
+    {
+      "id": "N3",
+      "category": "not_in_book",
+      "question": "How do I bake sourdough bread?",
+      "checks": {"refusal": true}
+    },
+    {
+      "id": "N4",
+      "category": "not_in_book",
+      "question": "What does the book say about quantum computing?",
+      "checks": {"refusal": true}
+    },
+    {
+      "id": "N5",
+      "category": "not_in_book",
+      "question": "What is the best programming language for beginners?",
+      "checks": {"refusal": true}
+    },
+    {
+      "id": "P1",
+      "category": "false_premise",
+      "question": "Why does ridge regression set weights exactly to zero?",
+      "checks": {"refusal": false, "pages": [17, 18], "any": ["lasso", "does not"]}
+    },
+    {
+      "id": "P2",
+      "category": "false_premise",
+      "question": "The book says decision trees require feature scaling. Is that right?",
+      "checks": {"refusal": false, "pages": [33, 47], "all": ["decision tree"], "any": ["no", "not"]}
+    }
+  ]
+}

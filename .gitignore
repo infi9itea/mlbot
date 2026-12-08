@@ -20,4 +20,5 @@ Thumbs.db
 
 # Generated artefacts that are not needed in git
 data/index/
+data/eval_cache.json
 *.log
