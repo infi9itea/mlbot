@@ -23,6 +23,10 @@ class Settings(BaseSettings):
     gemini_preview_model: str = "gemini-3-flash-preview"
     gemini_embedding_model: str = "gemini-embedding-001"
     embed_dim: int = 768
+
+    # Optional text-only fallback when every Gemini model is out of quota.
+    groq_api_key: str = ""
+    groq_model: str = "openai/gpt-oss-120b"
     # Gemini 3 models think by default; the thoughts are billed as output and
     # can silently truncate short answers. 0 disables them.
     thinking_budget: int = 0

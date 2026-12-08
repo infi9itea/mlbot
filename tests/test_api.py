@@ -47,3 +47,19 @@ def test_house_price_answer_cites_page_16():
 def test_empty_question_is_rejected():
     response = client.post("/ask", json={"question": ""})
     assert response.status_code == 422
+
+
+def test_groq_fallback_when_gemini_has_no_candidates(monkeypatch):
+    import app.gemini as gemini
+    import app.groq as groq
+
+    monkeypatch.setattr(gemini, "_candidates", lambda: [])
+    monkeypatch.setattr(gemini.settings, "groq_api_key", "test-key")
+    monkeypatch.setattr(
+        groq,
+        "generate",
+        lambda prompt, temperature, max_tokens: ("Fallback answer [S1].", "groq:test"),
+    )
+    text, model = gemini.generate_with_model("What is overfitting?")
+    assert text == "Fallback answer [S1]."
+    assert model == "groq:test"

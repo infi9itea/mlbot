@@ -121,7 +121,19 @@ def generate_with_model(prompt: str, image: str | Path | None = None, temperatur
                 if "HTTP 400" in str(exc) and thinking:
                     continue
                 break
-    raise GeminiError("All Gemini models failed:\n" + "\n".join(errors))
+
+    # Free-tier Gemini quotas are per model and per day. A text-only request
+    # can still be answered by Groq; vision and embeddings stay on Gemini.
+    if image is None and settings.groq_api_key:
+        try:
+            from app.groq import generate as groq_generate
+
+            text, model = groq_generate(prompt, temperature, max_tokens)
+            return text, model
+        except Exception as exc:  # GroqError or a transport error
+            errors.append(f"groq: {exc}")
+
+    raise GeminiError("All generation models failed:\n" + "\n".join(errors))
 
 
 def _text_from_response(data: dict) -> str:
