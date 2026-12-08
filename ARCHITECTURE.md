@@ -122,7 +122,9 @@ tuning weights. The fused list is cut to 6.
 An explicit identifier is a strong signal that rank fusion can miss: a prose
 paragraph may mention "Figure 3.2.1" more often than the figure chunk itself.
 A regex finds `Table X` / `Figure X` (including `A.1.1`) and, if that label
-exists, inserts it at rank 1.
+exists, inserts it at rank 1. For a named table the canonical whole-table chunk
+wins over its row chunks; otherwise "mean price in Table 1.2.1" would resolve
+to a single row.
 
 If the embedding request fails (quota, network), `_dense` returns nothing and
 retrieval degrades to BM25; `/health` still works and the response is still
@@ -165,7 +167,8 @@ before generation and handles a small set of shapes:
   in $1000): the weights are parsed from the retrieved passage, not hardcoded
   into the answer text;
 - mean / sum / median / min / max of an explicit list;
-- mean / sum / … of a numeric column in a retrieved table;
+- mean / sum / … of a numeric column in a retrieved table (row chunks are
+  ignored, so one row cannot masquerade as the whole column);
 - MSE and RMSE of residuals;
 - percentages;
 - `sigmoid(z)`;

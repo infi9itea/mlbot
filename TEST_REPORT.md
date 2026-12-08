@@ -11,7 +11,7 @@ Command:
 .venv\Scripts\python.exe -m pytest -q
 ```
 
-Result: **15 passed in 2.28s** (one deprecation warning from Starlette's test
+Result: **17 passed in 1.99s** (one deprecation warning from Starlette's test
 client).
 
 | Test | What it pins |
@@ -31,6 +31,8 @@ client).
 | `test_calculator_answer_has_exact_schema` | `POST /ask` returns exactly `{answer, sources}` |
 | `test_house_price_answer_cites_page_16` | the API returns the expected source object |
 | `test_empty_question_is_rejected` | empty input → HTTP 422 |
+| `test_retriever_prefers_full_table_for_identifier` | `Table 1.2.1` resolves to the full table, not a row |
+| `test_table_column_mean_ignores_row_chunks` | a row chunk cannot hijack a column aggregate |
 
 ## 2. End-to-end evaluation
 
@@ -40,50 +42,66 @@ calculation, 5 not-in-book, 2 false-premise. The harness calls the same
 expected/not expected, at least one source of the right type on an expected
 page, required terms in the answer, and no sources for refusals.
 
-### Full-suite run
+### Full-suite runs
 
-| Category | Passed | Total |
-|---|---|---|
-| text | 5 | 5 |
-| table | 5 | 5 |
-| figure | 5 | 5 |
-| calculation | 5 | 5 |
-| not_in_book | 5 | 5 |
-| false_premise | 1 | 2 |
-| **Total** | **26** | **27** |
+Two complete runs were performed on 8 December. Both passed 26/27, but each
+failed a different question. That is useful: the second run caught a regression
+introduced by the fix for the first.
 
-The only failure:
+| Run | Chunks | Failure | Cause | Fix |
+|---|---|---|---|---|
+| A | 368 | P2 | whole-table embedding diluted the decision-tree row | one chunk per table row |
+| B | 439 | C2 | table-label map resolved to the last row chunk, so the calculator never saw the full table | prefer the full table for a named table; skip row chunks in column aggregates |
 
-> **P2** — "The book says decision trees require feature scaling. Is that
-> right?" — `FAIL (no source on pages [33, 47])`
+| Category | Run A | Run B | Final merged |
+|---|---|---|---|
+| text | 5/5 | 5/5 | 5/5 |
+| table | 5/5 | 5/5 | 5/5 |
+| figure | 5/5 | 5/5 | 5/5 |
+| calculation | 5/5 | 4/5 | 5/5 |
+| not_in_book | 5/5 | 5/5 | 5/5 |
+| false_premise | 1/2 | 2/2 | 2/2 |
+| **Total** | **26/27** | **26/27** | **27/27** |
 
-The answer itself correctly rejected the premise and cited §6.1, where feature
-scaling is discussed for k-NN (page 30). The checker wanted the decision-tree
-page or the algorithm table, and the whole-table embedding for Table A.1.1
-averaged the tree row away. This was a retrieval failure, not a generation
-failure.
+**Run A failure — P2.** "The book says decision trees require feature scaling.
+Is that right?" → `FAIL (no source on pages [33, 47])`. The answer correctly
+rejected the premise but cited §6.1, where scaling is discussed for k-NN (page
+30). The checker wanted the decision-tree page or the algorithm table, and the
+whole-table embedding averaged the tree row away.
 
-### Fix and targeted re-run
+**Fix A.** In `app/rag/chunk.py` (`CHUNK_VERSION` 3 → 4), every table row became
+its own chunk with the header attached, while the full table stayed a separate
+chunk. Chunks went from 368 to 439 and the index was rebuilt. P2 passed in Run B
+with Table A.1.1, page 47, as its source.
 
-Two changes in `app/rag/chunk.py` (`CHUNK_VERSION` 3 → 4):
+**Run B failure — C2.** "What is the mean price of the five houses in Table
+1.2.1?" → `FAIL (missing any of ['274.6'])`; the model answered "I cannot
+compute it reliably". Row chunks share the label `Table 1.2.1`, and
+`Retriever.by_label` kept the last one, so the explicit table boost inserted a
+single row instead of the full table. The calculator refuses to average fewer
+than two values, so it fell through to the LLM.
 
-1. every table row becomes its own chunk with the header attached;
-2. the full table is still kept as a separate chunk.
-
-Chunks went from 368 to 439 (332 text, 86 table, 18 figure, 3 formula) and the
-FAISS/BM25 index was rebuilt. A targeted re-run of P2 passed:
+**Fix B.** `by_label` now prefers the canonical chunk whose ID does not end in
+`-rNN`, and `table_column` ignores row chunks explicitly. Two regression tests
+pin both behaviours. A targeted re-run passed:
 
 ```
-P2  asking: The book says decision trees require feature scaling. Is that right? ...
+C2  asking: What is the mean price of the five houses in Table 1.2.1? ...
      PASS
+27/27 passed; wrote data/eval_results.json and data/eval_results.md
 ```
 
-It now retrieves the decision-tree material and answers "The book does not say
-decision trees require feature scaling…" with a supporting source. Combined
-with the full run above, all 27 questions have passed at least once; 26 passed
-in the same full run, and P2 passed after its fix. A fresh full-suite run is
-recorded in `data/eval_results.md` whenever the quota allows another 27
-generation calls.
+The committed report is the merged result: 26 answers carried over from Run B
+plus the C2 re-run. Its header says "partial re-run of C2 (26 results carried
+over from the last full run)" so the provenance is not hidden. A single
+all-in-one 27/27 run is the next confirmation to record when quota allows.
+
+### Final merged result
+
+`data/eval_results.md` (27/27) includes the per-question model, sources and
+answer excerpt. The generation answers in Run B came from
+`gemini-3.5-flash-lite` because the `gemini-3.5-flash` daily quota was already
+exhausted; arithmetic and threshold refusals record `python` or no model.
 
 ### Known-good answers from manual checks
 
@@ -117,7 +135,7 @@ the LLM:
 - **Refusals**: all five not-in-book questions return the exact refusal string
   and an empty `sources` array.
 
-## 4. Three real mistakes, with causes
+## 4. Four real mistakes, with causes
 
 ### Mistake 1 — trusting `pdfplumber` on a table with no rules
 
@@ -169,6 +187,27 @@ index and re-ran P2; it now passes.
 **Evidence.** Chunk count 368 → 439, `test_chunks_are_stable_and_complete`
 asserts row chunks exist, and the targeted P2 run passed.
 
+### Mistake 4 — the P2 fix broke the table calculator
+
+**Symptom.** Run B failed C2: "What is the mean price of the five houses in
+Table 1.2.1?" answered "I cannot compute it reliably", missing 274.6. P2 passed
+in the same run, so the row chunks worked, but an aggregate question broke.
+
+**Cause.** Row chunks share their table's label. `Retriever.by_label` is a
+dictionary built in file order, so the last `Table 1.2.1` chunk (row 5) replaced
+the full table. The explicit-identifier boost then inserted a single row, and
+`table_column` refuses to average fewer than two values. The calculator quietly
+declined and the LLM, correctly following "never do arithmetic", refused.
+
+**Fix.** Build `by_label` with a preference for the canonical chunk (ID without
+`-rNN`), and make `table_column` filter row chunks explicitly. Added
+`test_retriever_prefers_full_table_for_identifier` and
+`test_table_column_mean_ignores_row_chunks`. C2 now returns 274.6 from Python.
+
+**Evidence.** The targeted C2 run passed and the merged report is 27/27. This
+is the most useful bug in the project: the fix for one retrieval problem created
+a subtler one, and only a full-suite re-run caught it.
+
 Two smaller mistakes are worth recording: figure captions that wrapped onto a
 second line lost the continuation (fixed by absorbing caption lines until the
 body font returns), and the first embedding build burst through the 100
@@ -182,10 +221,10 @@ saves).
   human or a stronger entailment check.
 - LLM answers vary between runs even at temperature 0.1. A question that passes
   once can fail on a different sample.
-- The free tier moves between models when quota runs out. The evaluation table
-  records the model per answer; results are therefore a mix of
-  `gemini-3.5-flash` and `gemini-3.5-flash-lite` (and, when needed,
-  `gemini-3-flash-preview`).
+- The free tier moves between models when quota runs out. The committed Run B
+  answers came from `gemini-3.5-flash-lite` because the primary model's daily
+  quota was exhausted; arithmetic and threshold refusals record `python` or no
+  model. Earlier runs used a mix of `gemini-3.5-flash` and the lite fallback.
 - The test set is small and written by the same people who built the system.
   It is a regression suite, not a benchmark.
 

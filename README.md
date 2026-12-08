@@ -74,8 +74,8 @@ docker run --rm -p 8000:8000 --env-file .env mlbot
 .venv\Scripts\python.exe -m pytest -q
 ```
 
-15 unit tests cover the calculator, table reconstruction, chunk integrity,
-the API contract and the known-good numbers. The 27-question end-to-end suite is in
+17 unit tests cover the calculator, table reconstruction, chunk integrity,
+the API contract, table/row resolution and the known-good numbers. The 27-question end-to-end suite is in
 `data/questions.json` and is run with:
 
 ```powershell
@@ -131,17 +131,19 @@ data/
 scripts/
   evaluate.py        end-to-end evaluation
 web/index.html       demo page
-tests/               11 unit tests
+tests/               17 unit tests
 ```
 
 ## Evaluation
 
-The full 27-question suite passed 26/27 on the first complete run; the one
-failure exposed a real retrieval weakness (whole-table embeddings hid
-single-row facts). Row-level table chunks fixed it, and the re-run passed. The
-suite now covers 5 text, 5 table, 5 figure, 5 calculation, 5 not-in-book and 2
-false-premise questions. Details, including three mistakes made while building
-this, are in [TEST_REPORT.md](TEST_REPORT.md).
+The 27-question suite has been run end-to-end twice. Each full run passed
+26/27, with a different single retrieval failure (P2, then C2). Row-level table
+chunks fixed P2; preferring the whole table when a question names one fixed C2.
+Both failing questions pass now. The committed merged report is 27/27: 26
+answers from the final full run plus the C2 re-run. It covers 5 text, 5 table, 5
+figure, 5 calculation, 5 not-in-book and 2 false-premise questions. Details,
+including the four mistakes made while building this, are in
+[TEST_REPORT.md](TEST_REPORT.md).
 
 ## Limitations
 

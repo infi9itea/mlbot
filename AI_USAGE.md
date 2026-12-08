@@ -81,17 +81,22 @@ These are real failures from the build, not hypotheticals. More detail is in
 3. **Whole-table embeddings hid one-row facts.** P2 ("do decision trees need
    feature scaling?") failed because the decision-tree table chunk averaged all
    rows. Adding one chunk per row, with the header attached, fixed retrieval.
-4. **Caption truncation.** Figure captions that wrapped onto a second line lost
+4. **The row-chunk fix broke table aggregates.** Row chunks share their table's
+   label, so the table-identifier boost started returning a single row. C2
+   ("mean price in Table 1.2.1") fell through to the LLM. `by_label` now prefers
+   the canonical full table and the calculator ignores row chunks.
+5. **Caption truncation.** Figure captions that wrapped onto a second line lost
    their continuation. The caption collector now absorbs the following lines
    until the body text font returns.
-5. **Embedding quota bursts.** The first index build sent all chunks at once and
+6. **Embedding quota bursts.** The first index build sent all chunks at once and
    hit the 100-texts/minute limit. Batching 30 with a 20-second pause and
    partial saves made the build resumable.
 
 ## What the AI did *not* do
 
-- It did not decide that an answer was correct. Every expected number and page
-  in `data/questions.json` was checked against the PDF.
+- It did not decide that an answer was correct. The expected numbers and pages
+  in `data/questions.json` were checked against the PDF during the build, and I
+  am re-checking the set before submission.
 - It did not verify the figure descriptions against the images; that is a human
   task, listed in `TASKS_FOR_YOU.md`.
 - It did not make the repository private, rotate the key or record the video.
