@@ -1,0 +1,163 @@
+# mlbot
+
+A small, grounded question-answering service for the 48-page book
+**Machine Learning Essentials**. It answers questions about the text, the 15
+tables, the 18 figures and the formulas, does arithmetic in Python, cites the
+page it used, and says *"The book does not cover this."* when the book has no
+answer.
+
+Built for the NidusLab AI Software Engineer Intern task.
+
+## API
+
+`POST /ask`
+
+```json
+{"question": "According to Table A.1.1, which algorithms scale poorly to big data?"}
+```
+
+```json
+{
+  "answer": "k-Nearest Neighbours and Kernel SVM both scale slowly to big data [S1].",
+  "sources": [
+    {
+      "section": "A.1 Algorithm Cheat Sheet",
+      "page": 47,
+      "type": "table",
+      "label": "Table A.1.1"
+    }
+  ]
+}
+```
+
+- `page` is the PDF page, 1–48.
+- `type` is one of `text`, `table`, `figure`, `formula`.
+- `sources` is `[]` for refusals and for arithmetic that needs no passage.
+- `GET /health` reports whether the index is loaded; `GET /` serves a demo page.
+
+## Quick start
+
+Requires Python 3.12 and a Gemini API key ([free tier](https://aistudio.google.com/apikey)).
+
+```powershell
+git clone https://github.com/infi9itea/mlbot.git
+cd mlbot
+uv venv .venv --python 3.12
+uv pip install -r requirements.txt
+Copy-Item .env.example .env      # then put your key in .env
+.venv\Scripts\python.exe -m uvicorn app.main:app --port 8000
+```
+
+On macOS/Linux use `source .venv/bin/activate` and `python -m uvicorn ...`.
+Open <http://127.0.0.1:8000/> for the demo page.
+
+The retrieval index is committed, so the first request works without rebuilding
+anything. If `data/index/` is missing, rebuild it (about 439 embedding calls):
+
+```powershell
+.venv\Scripts\python.exe -m app.rag.chunk
+.venv\Scripts\python.exe -m app.rag.build_index
+```
+
+The build saves after every batch and resumes after a quota error.
+
+## Docker
+
+```powershell
+docker build -t mlbot .
+docker run --rm -p 8000:8000 --env-file .env mlbot
+```
+
+## Tests
+
+```powershell
+.venv\Scripts\python.exe -m pytest -q
+```
+
+11 unit tests cover the calculator, table reconstruction, chunk integrity and
+the known-good numbers. The 27-question end-to-end suite is in
+`data/questions.json` and is run with:
+
+```powershell
+.venv\Scripts\python.exe scripts\evaluate.py --refresh
+```
+
+See [TEST_REPORT.md](TEST_REPORT.md) for the full results.
+
+## How it works
+
+1. **Extraction** — PyMuPDF gives words with coordinates. Tables are rebuilt
+   from baselines and x-positions because this book draws no rules; figures are
+   cropped and described once by Gemini vision, and those descriptions are
+   committed.
+2. **Chunking** — text is split at headings; tables, figures and formulas are
+   atomic. Every table row also becomes a small chunk with the header attached,
+   so a question about one row is not diluted by the whole table.
+3. **Retrieval** — Gemini embeddings + FAISS (cosine) and BM25 are fused with
+   reciprocal rank fusion. An explicit `Table 3.5.1` / `Figure 7.1.1` mention
+   gets a direct boost. If the embedding call fails, retrieval degrades to BM25.
+4. **Answering** — a strict prompt allows only the retrieved passages, requires
+   `[S1]`-style citations, refuses when the answer is absent, and must correct a
+   false premise rather than agree with it. Only cited passages are returned as
+   sources.
+5. **Calculation** — house-price predictions, means, MSE/RMSE, percentages,
+   sigmoid and similar questions are computed by a restricted AST evaluator, not
+   by the model.
+
+More detail in [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Repository layout
+
+```
+app/
+  main.py            FastAPI: /ask, /health, demo page
+  config.py          settings from .env
+  gemini.py          retries, model fallback, vision, embeddings
+  rag/
+    extract.py       PDF -> headings, paragraphs, tables, figure captions
+    chunk.py         -> data/chunks.json
+    build_index.py   embeddings + FAISS + BM25 -> data/index/
+    retrieve.py      hybrid search + identifier boost
+    calc.py          deterministic calculator
+    answer.py        grounded prompt, citations, refusal
+data/
+  Machine_Learning_Essentials.pdf
+  extracted.json     41 headings, 15 tables, 18 figures
+  figures/           rendered crops (committed)
+  figures.json       vision descriptions (committed)
+  chunks.json        439 chunks
+  index/             prebuilt FAISS + BM25 index
+  questions.json     27-question evaluation set
+scripts/
+  evaluate.py        end-to-end evaluation
+web/index.html       demo page
+tests/               11 unit tests
+```
+
+## Evaluation
+
+The full 27-question suite passed 26/27 on the first complete run; the one
+failure exposed a real retrieval weakness (whole-table embeddings hid
+single-row facts). Row-level table chunks fixed it, and the re-run passed. The
+suite now covers 5 text, 5 table, 5 figure, 5 calculation, 5 not-in-book and 2
+false-premise questions. Details, including three mistakes made while building
+this, are in [TEST_REPORT.md](TEST_REPORT.md).
+
+## Limitations
+
+- Free-tier Gemini quotas are small (20 requests/day for the main model), so
+  the service falls back to other models and returns HTTP 503 when all are
+  exhausted.
+- Figure answers rely on one vision-generated description per figure; the PNGs
+  are committed so the descriptions can be checked.
+- The extraction handles this book, not arbitrary PDFs. A different layout will
+  need new heuristics.
+- Answers are grounded but not formally verified; the evaluation is a
+  heuristic checker plus manual review.
+
+## AI use
+
+Gemini wrote parts of the code and all figure descriptions, under human
+direction and review. The exact split, the prompts used and the mistakes that
+were caught are documented in [AI_USAGE.md](AI_USAGE.md) and
+[BUILD_LOG.md](BUILD_LOG.md).

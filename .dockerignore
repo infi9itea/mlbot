@@ -1,0 +1,10 @@
+.venv
+.git
+.gitignore
+.env
+__pycache__
+*.py[cod]
+.pytest_cache
+data/eval_cache.json
+data/index/partial_vectors.npy
+data/index/partial_ids.json

@@ -19,6 +19,6 @@ Thumbs.db
 .idea/
 
 # Generated artefacts that are not needed in git
-data/index/
+data/index/partial_*
 data/eval_cache.json
 *.log
