@@ -68,6 +68,9 @@ docker build -t mlbot .
 docker run --rm -p 8000:8000 --env-file .env mlbot
 ```
 
+The Dockerfile is a standard `python:3.12-slim` build, but Docker was not
+installed on the build machine, so the image itself was not exercised.
+
 ## Tests
 
 ```powershell

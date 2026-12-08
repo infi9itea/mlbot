@@ -227,6 +227,8 @@ saves).
   model. Earlier runs used a mix of `gemini-3.5-flash` and the lite fallback.
 - The test set is small and written by the same people who built the system.
   It is a regression suite, not a benchmark.
+- The Dockerfile was not built because Docker is not installed on the build
+  machine; the local venv path is the tested one.
 
 ## 6. How to reproduce
 
