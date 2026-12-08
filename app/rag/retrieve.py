@@ -23,6 +23,11 @@ from app.rag.build_index import tokenize
 
 RRF_K = 60
 CANDIDATES = 20
+ROW_CHUNK_RE = re.compile(r"-r\d+$")
+
+
+def is_row_chunk(chunk: dict) -> bool:
+    return bool(ROW_CHUNK_RE.search(chunk["id"]))
 
 
 @dataclass
@@ -45,7 +50,15 @@ class Retriever:
             data = pickle.load(handle)
         self.bm25 = data["bm25"]
         self.ids: list[str] = data["ids"]
-        self.by_label = {chunk["label"].lower(): chunk for chunk in self.chunks}
+        self.by_label = {}
+        for chunk in self.chunks:
+            key = chunk["label"].lower()
+            current = self.by_label.get(key)
+            # Row chunks share their table's label. An explicit "Table 1.2.1"
+            # must resolve to the whole table, not to whichever row happened to
+            # be last in the file.
+            if current is None or (is_row_chunk(current) and not is_row_chunk(chunk)):
+                self.by_label[key] = chunk
         self.last_mode = "hybrid"
 
     def _dense(self, question: str) -> tuple[dict[str, int], dict[str, float]]:

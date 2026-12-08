@@ -8,6 +8,7 @@ import pytest
 from app.config import settings
 from app.rag.calc import calculate, evaluate
 from app.rag.chunk import build_chunks
+from app.rag.retrieve import get_retriever, is_row_chunk
 
 
 def test_house_model_70m2_5years():
@@ -113,3 +114,28 @@ def test_chunks_are_stable_and_complete():
     assert sum(1 for c in chunks if c["type"] == "figure") == 18
     assert sum(1 for c in chunks if c["type"] == "formula") >= 3
     assert any(c["id"].startswith("table-A-1-1-r") for c in chunks)
+
+
+def test_retriever_prefers_full_table_for_identifier():
+    retriever = get_retriever()
+    canonical = retriever.by_label["table 1.2.1"]
+    assert canonical["id"] == "table-1-2-1"
+    assert not is_row_chunk(canonical)
+    assert any(
+        is_row_chunk(c) for c in retriever.chunks if c["label"] == "Table 1.2.1"
+    )
+
+
+def test_table_column_mean_ignores_row_chunks():
+    chunks = json.loads(
+        (settings.data_dir / "chunks.json").read_text(encoding="utf-8")
+    )["chunks"]
+    full = next(c for c in chunks if c["id"] == "table-1-2-1")
+    row = next(c for c in chunks if c["id"] == "table-1-2-1-r01")
+    result = calculate(
+        "What is the mean price of the five houses in Table 1.2.1?",
+        [row, full],
+    )
+    assert result is not None
+    assert abs(result.value - 274.6) < 1e-9
+    assert result.chunk is not None and result.chunk["id"] == "table-1-2-1"

@@ -228,7 +228,11 @@ def table_column(question: str, chunks: list[dict]) -> CalcResult | None:
         return None
     op = AGGREGATES[op_match.group(1)]
     tail = q[op_match.end() : op_match.end() + 80]
-    tables = [c for c in chunks if c["type"] == "table"]
+    tables = [
+        c
+        for c in chunks
+        if c["type"] == "table" and not re.search(r"-r\d+$", c.get("id", ""))
+    ]
     for chunk in tables:
         lines = [line.strip() for line in chunk["text"].splitlines() if line.strip().startswith("|")]
         if len(lines) < 3:

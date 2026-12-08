@@ -165,7 +165,7 @@ def main() -> None:
         "# Evaluation run",
         "",
         f"- Date: {datetime.now(timezone.utc).isoformat(timespec='seconds')}",
-        f"- Scope: {scope}",
+        f"- Scope: {scope}" + (f" ({total - len(fresh)} results carried over from the last full run)" if only else ""),
         f"- Model configured: `{settings.gemini_model}` (fallback `{settings.gemini_fallback_model}`)",
         f"- Chunks: {json.loads((settings.index_dir / 'meta.json').read_text(encoding='utf-8'))['count'] if (settings.index_dir / 'meta.json').exists() else 'unknown'}",
         f"- Result: **{passed}/{total} passed**",

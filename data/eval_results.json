@@ -1,0 +1,505 @@
+[
+  {
+    "id": "T1",
+    "category": "text",
+    "question": "What is overfitting?",
+    "answer": "A model overfits when it learns the noise and accidental quirks of its particular training sample alongside the real pattern [S1]. It performs very well on the training data but noticeably worse on new data [S1].",
+    "sources": [
+      {
+        "section": "3.3 Flexibility, Underfitting and Overfitting",
+        "page": 16,
+        "type": "text",
+        "label": "3.3 Flexibility, Underfitting and Overfitting"
+      }
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "retrieval_mode": "hybrid",
+    "used_calculator": false,
+    "latency_s": 17.49,
+    "passed": true,
+    "notes": []
+  },
+  {
+    "id": "T2",
+    "category": "text",
+    "question": "What is the bias-variance trade-off?",
+    "answer": "The bias–variance trade-off is the principle that a model’s expected error on new data consists of bias, variance, and irreducible noise, and that making a model more flexible usually lowers bias while raising variance [S1]. The best model lies at the level of complexity where their combined error is smallest [S1].",
+    "sources": [
+      {
+        "section": "3.4 The Bias–Variance Trade-off",
+        "page": 17,
+        "type": "text",
+        "label": "3.4 The Bias–Variance Trade-off"
+      }
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "retrieval_mode": "hybrid",
+    "used_calculator": false,
+    "latency_s": 17.5,
+    "passed": true,
+    "notes": []
+  },
+  {
+    "id": "T3",
+    "category": "text",
+    "question": "What is cross-validation?",
+    "answer": "Cross-validation divides the training data into $k$ equal parts called folds [S1]. The model is trained $k$ times, each time holding out a different fold for evaluation and training on the rest, and the $k$ scores are averaged to give a more reliable estimate than a single split [S1].",
+    "sources": [
+      {
+        "section": "5.2 Cross-Validation",
+        "page": 24,
+        "type": "text",
+        "label": "5.2 Cross-Validation"
+      }
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "retrieval_mode": "hybrid",
+    "used_calculator": false,
+    "latency_s": 21.98,
+    "passed": true,
+    "notes": []
+  },
+  {
+    "id": "T4",
+    "category": "text",
+    "question": "What is the difference between a parameter and a hyperparameter?",
+    "answer": "A parameter is an internal setting of a model whose value is learned automatically from the training data, such as the weights of a linear model or the split points of a decision tree [S2]. \n\nIn contrast, a hyperparameter is a setting chosen by the practitioner before training begins that controls the learning process or the flexibility of the model—for example, the number of neighbours consulted, the depth of a tree, or the strength of a penalty [S3].",
+    "sources": [
+      {
+        "section": "1.6 Parameters and Hyperparameters",
+        "page": 8,
+        "type": "text",
+        "label": "1.6 Parameters and Hyperparameters"
+      }
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "retrieval_mode": "hybrid",
+    "used_calculator": false,
+    "latency_s": 24.51,
+    "passed": true,
+    "notes": []
+  },
+  {
+    "id": "T5",
+    "category": "text",
+    "question": "What is supervised learning?",
+    "answer": "Supervised learning is learning from labelled data where the algorithm sees examples together with their correct targets and learns a mapping from features to targets that can be applied to new, unlabelled cases [S1]. Its typical goal is to predict labels for new cases [S2], and it divides into regression (continuous targets) and classification (categories) [S3].",
+    "sources": [
+      {
+        "section": "1.3 Types of Learning",
+        "page": 6,
+        "type": "text",
+        "label": "1.3 Types of Learning"
+      },
+      {
+        "section": "1.3 Types of Learning",
+        "page": 7,
+        "type": "table",
+        "label": "Table 1.3.1"
+      },
+      {
+        "section": "1.6 Parameters and Hyperparameters",
+        "page": 8,
+        "type": "text",
+        "label": "1.6 Parameters and Hyperparameters"
+      }
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "retrieval_mode": "hybrid",
+    "used_calculator": false,
+    "latency_s": 21.04,
+    "passed": true,
+    "notes": []
+  },
+  {
+    "id": "B1",
+    "category": "table",
+    "question": "According to Table A.1.1, which algorithms scale poorly to big data?",
+    "answer": "According to Table A.1.1, the algorithms that scale slowly to big data are Kernel SVM and k-nearest neighbours [S2, S3].",
+    "sources": [
+      {
+        "section": "A.1 Algorithm Selection Guide",
+        "page": 47,
+        "type": "table",
+        "label": "Table A.1.1"
+      }
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "retrieval_mode": "hybrid",
+    "used_calculator": false,
+    "latency_s": 24.96,
+    "passed": true,
+    "notes": []
+  },
+  {
+    "id": "B2",
+    "category": "table",
+    "question": "According to Table 3.5.1, does ridge regression set weights exactly to zero?",
+    "answer": "According to Table 3.5.1, ridge regression does not set weights exactly to zero [S3].",
+    "sources": [
+      {
+        "section": "3.5 Regularisation",
+        "page": 18,
+        "type": "table",
+        "label": "Table 3.5.1"
+      }
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "retrieval_mode": "hybrid",
+    "used_calculator": false,
+    "latency_s": 24.43,
+    "passed": true,
+    "notes": []
+  },
+  {
+    "id": "B3",
+    "category": "table",
+    "question": "In Table 5.5.1, what does low training error together with high validation error indicate?",
+    "answer": "In Table 5.5.1, low training error together with high validation error indicates overfitting (high variance) [S1, S3].",
+    "sources": [
+      {
+        "section": "5.5 Diagnosing Problems",
+        "page": 28,
+        "type": "table",
+        "label": "Table 5.5.1"
+      }
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "retrieval_mode": "hybrid",
+    "used_calculator": false,
+    "latency_s": 24.04,
+    "passed": true,
+    "notes": []
+  },
+  {
+    "id": "B4",
+    "category": "table",
+    "question": "According to Table 6.1.1, which distance measure is used for documents and embeddings?",
+    "answer": "According to Table 6.1.1, the distance measure used for documents, word embeddings, and image embeddings is the Cosine distance [S1, S2].",
+    "sources": [
+      {
+        "section": "6.1 k-Nearest Neighbours",
+        "page": 30,
+        "type": "table",
+        "label": "Table 6.1.1"
+      }
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "retrieval_mode": "hybrid",
+    "used_calculator": false,
+    "latency_s": 17.04,
+    "passed": true,
+    "notes": []
+  },
+  {
+    "id": "B5",
+    "category": "table",
+    "question": "Compare bagging and boosting using Table 7.2.1.",
+    "answer": "Based on Table 7.2.1, bagging (and random forest) versus gradient boosting compare as follows:\n\n* **How learners are trained:** Bagging uses learners trained independently, in parallel, while gradient boosting trains them one after another [S4].\n* **Typical base learner:** Bagging uses deep trees, whereas gradient boosting uses shallow trees [S2].\n* **Mainly reduces:** Bagging reduces variance, and gradient boosting reduces bias [S1].\n* **Risk of overfitting:** Bagging has a low risk, while gradient boosting has a higher risk and needs early stopping [S5].\n* **Key settings:** Bagging uses the number of trees and features per split; gradient boosting uses the number of trees, depth, and learning rate [S6].",
+    "sources": [
+      {
+        "section": "7.2 Ensemble Methods",
+        "page": 35,
+        "type": "table",
+        "label": "Table 7.2.1"
+      }
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "retrieval_mode": "hybrid",
+    "used_calculator": false,
+    "latency_s": 22.02,
+    "passed": true,
+    "notes": []
+  },
+  {
+    "id": "F1",
+    "category": "figure",
+    "question": "In Figure 7.1.1, an applicant has income of 30k and a guarantor. Should the loan be approved or rejected?",
+    "answer": "Based on Figure 7.1.1, the root node asks if income is above 40k [S1]. Since the applicant's income is 30k (which is 'no'), the tree splits to a secondary decision node asking 'Has guarantor?' [S1]. Because the applicant has a guarantor ('yes'), the outcome at the leaf node is 'Approve' [S1].",
+    "sources": [
+      {
+        "section": "7.1 Decision Trees",
+        "page": 33,
+        "type": "figure",
+        "label": "Figure 7.1.1"
+      }
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "retrieval_mode": "hybrid",
+    "used_calculator": false,
+    "latency_s": 26.58,
+    "passed": true,
+    "notes": []
+  },
+  {
+    "id": "F2",
+    "category": "figure",
+    "question": "In Figure 7.1.1, an applicant has income of 50k and a debt ratio of 0.5. Should the loan be approved or rejected?",
+    "answer": "Based on Figure 7.1.1, the applicant's income is above 40k ('yes'), which leads to evaluating the debt ratio condition: 'Debt ratio above 0.45?' [S1]. Since the applicant's debt ratio is 0.5 (which is above 0.45), the outcome for 'yes' is 'Reject' [S1].",
+    "sources": [
+      {
+        "section": "7.1 Decision Trees",
+        "page": 33,
+        "type": "figure",
+        "label": "Figure 7.1.1"
+      }
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "retrieval_mode": "hybrid",
+    "used_calculator": false,
+    "latency_s": 20.65,
+    "passed": true,
+    "notes": []
+  },
+  {
+    "id": "F3",
+    "category": "figure",
+    "question": "What does Figure 6.1.1 show about k = 1 and k = 75?",
+    "answer": "Figure 6.1.1 shows that for $k = 1$, the decision boundaries are complex and jagged, which overfits the training noise [S2]. For $k = 75$, the boundary is oversmoothed, leading to underfitting [S2].",
+    "sources": [
+      {
+        "section": "6.1 k-Nearest Neighbours",
+        "page": 29,
+        "type": "figure",
+        "label": "Figure 6.1.1"
+      }
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "retrieval_mode": "hybrid",
+    "used_calculator": false,
+    "latency_s": 20.33,
+    "passed": true,
+    "notes": []
+  },
+  {
+    "id": "F4",
+    "category": "figure",
+    "question": "What does Figure 3.2.1 show?",
+    "answer": "Figure 3.2.1 illustrates a linear regression model fitted to 30 noisy observations on a scatter plot [S1]. The horizontal axis represents Feature x (from 0 to 10), and the vertical axis represents Target y (from 5 to 25) [S1]. Blue circular markers show the observations, and a solid orange line displays the fitted linear equation ($\\hat{y} = 1.91x + 3.43$) [S1]. Vertical dotted gray line segments connect each observed data point to the regression line to highlight residuals or prediction errors, demonstrating how ordinary least-squares minimizes these vertical residual distances to find the optimal linear trend line [S1].",
+    "sources": [
+      {
+        "section": "3.2 Fitting by Least Squares",
+        "page": 16,
+        "type": "figure",
+        "label": "Figure 3.2.1"
+      }
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "retrieval_mode": "hybrid",
+    "used_calculator": false,
+    "latency_s": 18.14,
+    "passed": true,
+    "notes": []
+  },
+  {
+    "id": "F5",
+    "category": "figure",
+    "question": "What does Figure 5.3.1 compare?",
+    "answer": "Figure 5.3.1 displays ROC curves comparing two machine learning classifiers evaluated on identical test data: Logistic regression and k-NN with k=15 [S1].",
+    "sources": [
+      {
+        "section": "5.4 Choosing Hyperparameters",
+        "page": 27,
+        "type": "figure",
+        "label": "Figure 5.3.1"
+      }
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "retrieval_mode": "hybrid",
+    "used_calculator": false,
+    "latency_s": 17.39,
+    "passed": true,
+    "notes": []
+  },
+  {
+    "id": "C1",
+    "category": "calculation",
+    "question": "Using the fitted house-price model, what price is predicted for a 70 m2 house that is 5 years old?",
+    "answer": "Using the model in 3.2 Fitting by Least Squares (price in thousands of dollars): 40 + 2.1 * 70 - 1.5 * 5 = 179.5, i.e. $179,500.",
+    "sources": [
+      {
+        "section": "3.2 Fitting by Least Squares",
+        "page": 16,
+        "type": "text",
+        "label": "3.2 Fitting by Least Squares"
+      }
+    ],
+    "model": "python",
+    "retrieval_mode": "hybrid",
+    "used_calculator": true,
+    "latency_s": 0.54,
+    "passed": true,
+    "notes": []
+  },
+  {
+    "id": "C2",
+    "category": "calculation",
+    "question": "What is the mean price of the five houses in Table 1.2.1?",
+    "answer": "The average of the \"Price ($1000)\" column in Table 1.2.1 is 274.6 (from [210.0, 345.0, 190.0, 360.0, 268.0]).",
+    "sources": [
+      {
+        "section": "1.2 Data, Features and Targets",
+        "page": 6,
+        "type": "table",
+        "label": "Table 1.2.1"
+      }
+    ],
+    "model": "python",
+    "retrieval_mode": "hybrid",
+    "used_calculator": true,
+    "latency_s": 0.64,
+    "passed": true,
+    "notes": []
+  },
+  {
+    "id": "C3",
+    "category": "calculation",
+    "question": "What is the MSE for the residuals 2, -1 and 3?",
+    "answer": "The MSE of the residuals [2.0, -1.0, 3.0] is 4.6667.",
+    "sources": [
+      {
+        "section": "3.2 Fitting by Least Squares",
+        "page": 15,
+        "type": "text",
+        "label": "3.2 Fitting by Least Squares"
+      }
+    ],
+    "model": "python",
+    "retrieval_mode": "hybrid",
+    "used_calculator": true,
+    "latency_s": 0.53,
+    "passed": true,
+    "notes": []
+  },
+  {
+    "id": "C4",
+    "category": "calculation",
+    "question": "What is 15% of 240?",
+    "answer": "15% of 240 is 36.",
+    "sources": [],
+    "model": "python",
+    "retrieval_mode": "hybrid",
+    "used_calculator": true,
+    "latency_s": 0.5,
+    "passed": true,
+    "notes": []
+  },
+  {
+    "id": "C5",
+    "category": "calculation",
+    "question": "What is the value of the sigmoid function at z = 2?",
+    "answer": "sigmoid(2) = 1 / (1 + e^(-2)) = 0.8808.",
+    "sources": [],
+    "model": "python",
+    "retrieval_mode": "hybrid",
+    "used_calculator": true,
+    "latency_s": 0.85,
+    "passed": true,
+    "notes": []
+  },
+  {
+    "id": "N1",
+    "category": "not_in_book",
+    "question": "What is the capital of France?",
+    "answer": "The book does not cover this.",
+    "sources": [],
+    "model": "",
+    "retrieval_mode": "hybrid",
+    "used_calculator": false,
+    "latency_s": 1.17,
+    "passed": true,
+    "notes": []
+  },
+  {
+    "id": "N2",
+    "category": "not_in_book",
+    "question": "Who won the 2022 World Cup?",
+    "answer": "The book does not cover this.",
+    "sources": [],
+    "model": "gemini-3.5-flash-lite",
+    "retrieval_mode": "hybrid",
+    "used_calculator": false,
+    "latency_s": 21.23,
+    "passed": true,
+    "notes": []
+  },
+  {
+    "id": "N3",
+    "category": "not_in_book",
+    "question": "How do I bake sourdough bread?",
+    "answer": "The book does not cover this.",
+    "sources": [],
+    "model": "",
+    "retrieval_mode": "hybrid",
+    "used_calculator": false,
+    "latency_s": 0.5,
+    "passed": true,
+    "notes": []
+  },
+  {
+    "id": "N4",
+    "category": "not_in_book",
+    "question": "What does the book say about quantum computing?",
+    "answer": "The book does not cover this.",
+    "sources": [],
+    "model": "gemini-3.5-flash-lite",
+    "retrieval_mode": "hybrid",
+    "used_calculator": false,
+    "latency_s": 24.75,
+    "passed": true,
+    "notes": []
+  },
+  {
+    "id": "N5",
+    "category": "not_in_book",
+    "question": "What is the best programming language for beginners?",
+    "answer": "The book does not cover this.",
+    "sources": [],
+    "model": "gemini-3.5-flash-lite",
+    "retrieval_mode": "hybrid",
+    "used_calculator": false,
+    "latency_s": 17.52,
+    "passed": true,
+    "notes": []
+  },
+  {
+    "id": "P1",
+    "category": "false_premise",
+    "question": "Why does ridge regression set weights exactly to zero?",
+    "answer": "The book does not say ridge regression sets weights exactly to zero; it states that ridge regression rarely sets any weight exactly to zero [S1, S2, S3].",
+    "sources": [
+      {
+        "section": "3.5 Regularisation",
+        "page": 17,
+        "type": "text",
+        "label": "3.5 Regularisation"
+      }
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "retrieval_mode": "hybrid",
+    "used_calculator": false,
+    "latency_s": 18.81,
+    "passed": true,
+    "notes": []
+  },
+  {
+    "id": "P2",
+    "category": "false_premise",
+    "question": "The book says decision trees require feature scaling. Is that right?",
+    "answer": "The book does not say decision trees require feature scaling; it says they do not need scaling [S3].",
+    "sources": [
+      {
+        "section": "A.1 Algorithm Selection Guide",
+        "page": 47,
+        "type": "table",
+        "label": "Table A.1.1"
+      }
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "retrieval_mode": "hybrid",
+    "used_calculator": false,
+    "latency_s": 22.3,
+    "passed": true,
+    "notes": []
+  }
+]
