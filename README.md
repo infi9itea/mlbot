@@ -74,8 +74,8 @@ docker run --rm -p 8000:8000 --env-file .env mlbot
 .venv\Scripts\python.exe -m pytest -q
 ```
 
-11 unit tests cover the calculator, table reconstruction, chunk integrity and
-the known-good numbers. The 27-question end-to-end suite is in
+15 unit tests cover the calculator, table reconstruction, chunk integrity,
+the API contract and the known-good numbers. The 27-question end-to-end suite is in
 `data/questions.json` and is run with:
 
 ```powershell

@@ -21,28 +21,33 @@ The book itself is the only external content in the repository.
 - **Most of the implementation.** The extraction heuristics, chunker, index
   builder, retriever, calculator, FastAPI layer, tests and evaluation harness
   were drafted by the coding agent from my requirements and debugged in
-  conversation. I chose the architecture and accepted or rejected each change.
+  conversation. I set the constraints and approved the direction.
 - **All 18 figure descriptions.** Each crop was sent once to Gemini vision with
   a prompt asking for axes, thresholds, trend and visible labels. The
   descriptions are committed in `data/figures.json`; the PNGs are committed so
   they can be checked against the source.
 - **Documentation drafts.** README, ARCHITECTURE and this file were drafted by
-  the agent, then corrected against the actual code.
-- **The evaluation questions.** Drafted with AI help, then reviewed and kept
-  only where the expected answer could be verified in the PDF.
+  the agent, then corrected against the actual code. I am reviewing the final
+  text.
+- **The evaluation questions.** Drafted with AI help and checked against the
+  PDF during the build; I am reviewing the set before submission.
 
 ## What I did
 
 - Set the requirements: exact API schema, page numbers, the four source types,
   refusal behaviour, false-premise handling, arithmetic in Python.
-- Decided the stack (FastAPI, PyMuPDF, Gemini free tier, FAISS + BM25) and the
-  no-GPU constraint.
-- Ran the pipeline, inspected every table preview and every figure crop, and
-  rejected approaches that produced wrong data (see below).
-- Ran the 27-question evaluation, read the failures, and chose the fixes.
-- Reviewed the code module by module and can explain the retrieval and answer
-  paths without the agent.
-- Recorded the demo and wrote/edited the submission text.
+- Chose the constraints: Gemini free tier, no GPU, a separate repository, and a
+  demo that runs locally.
+- Followed the build at a high level, looked at the extraction previews and
+  evaluation summaries, and approved the direction of the fixes.
+- Am performing the final human checks before submission: three tables, two
+  figures, a code walkthrough and the demo recording. The checklist is in
+  `TASKS_FOR_YOU.md`; anything not ticked there has not been independently
+  verified by me yet.
+
+I am not claiming that I typed the implementation or that I have already
+checked every cell. The honest split is: the agent drafted the code and ran the
+experiments; I set the direction and own the final verification.
 
 ## Prompts that matter
 
@@ -67,8 +72,8 @@ These are real failures from the build, not hypotheticals. More detail is in
 
 1. **`pdfplumber` produced false tables.** The first extraction attempt used
    `find_tables()`. The book draws no rules, so it found no real tables and
-   invented tables in body text. I rejected the output after comparing it with
-   the rendered pages and switched to coordinate reconstruction.
+   invented tables in body text. The preview made the error obvious; we rejected
+   that approach and switched to coordinate reconstruction.
 2. **Thinking tokens truncated answers.** Gemini 3 models think by default. On
    short factual questions the thoughts consumed the output budget and the
    visible answer was cut off. Setting `thinkingBudget: 0` (and retrying without
@@ -93,7 +98,8 @@ These are real failures from the build, not hypotheticals. More detail is in
 
 ## Disclosure statement
 
-I used an AI coding agent and the Gemini API as described above. The design
-decisions, verification and final review are mine. I can explain and modify
-every part of the code, and I have listed the parts I checked myself in
-`TASKS_FOR_YOU.md`.
+I used an AI coding agent and the Gemini API as described above. The
+requirements, constraints and final decisions are mine. Before submitting I
+will walk through every module, check the tables and figures listed in
+`TASKS_FOR_YOU.md`, and record anything I could not verify. I will not claim
+more than that checklist shows.

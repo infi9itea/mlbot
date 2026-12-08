@@ -150,7 +150,6 @@ def main() -> None:
 
     merged = {**previous, **fresh}
     results = [merged[q["id"]] for q in payload["questions"] if q["id"] in merged]
-    missing = [q["id"] for q in payload["questions"] if q["id"] not in merged]
 
     RESULTS_PATH.write_text(json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8")
     total = len(results)

@@ -11,7 +11,8 @@ Command:
 .venv\Scripts\python.exe -m pytest -q
 ```
 
-Result: **11 passed in 0.26s**.
+Result: **15 passed in 2.28s** (one deprecation warning from Starlette's test
+client).
 
 | Test | What it pins |
 |---|---|
@@ -26,6 +27,10 @@ Result: **11 passed in 0.26s**.
 | `test_table_a11_slow_rows` | k-NN and Kernel SVM are `slow` in Table A.1.1 |
 | `test_figure_caption_is_complete` | Figure 7.1.1 keeps the "readable rule" continuation |
 | `test_chunks_are_stable_and_complete` | unique IDs; 18 figure chunks; ≥3 formulas; row chunks exist |
+| `test_health_reports_index` | `/health` sees the 439-chunk index |
+| `test_calculator_answer_has_exact_schema` | `POST /ask` returns exactly `{answer, sources}` |
+| `test_house_price_answer_cites_page_16` | the API returns the expected source object |
+| `test_empty_question_is_rejected` | empty input → HTTP 422 |
 
 ## 2. End-to-end evaluation
 

@@ -1,0 +1,49 @@
+from fastapi.testclient import TestClient
+
+from app.main import app
+
+client = TestClient(app)
+
+
+def test_health_reports_index():
+    response = client.get("/health")
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["status"] == "ok"
+    assert payload["index"]["count"] >= 400
+
+
+def test_calculator_answer_has_exact_schema():
+    response = client.post("/ask", json={"question": "What is 15% of 240?"})
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload == {"answer": "15% of 240 is 36.", "sources": []}
+    assert set(payload) == {"answer", "sources"}
+
+
+def test_house_price_answer_cites_page_16():
+    response = client.post(
+        "/ask",
+        json={
+            "question": (
+                "Using the fitted house-price model, what price is predicted "
+                "for a 70 m2 house that is 5 years old?"
+            )
+        },
+    )
+    assert response.status_code == 200
+    payload = response.json()
+    assert "179,500" in payload["answer"]
+    assert payload["sources"] == [
+        {
+            "section": "3.2 Fitting by Least Squares",
+            "page": 16,
+            "type": "text",
+            "label": "3.2 Fitting by Least Squares",
+        }
+    ]
+
+
+def test_empty_question_is_rejected():
+    response = client.post("/ask", json={"question": ""})
+    assert response.status_code == 422
