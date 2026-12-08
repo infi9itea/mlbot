@@ -187,8 +187,16 @@ A handler returns both the value and a ready sentence, plus the chunk it used
 (`429, 500, 502, 503, 504`) are retried with exponential backoff. If the main
 model still fails, the request moves to `gemini-3.5-flash-lite`, then to
 `gemini-3-flash-preview`. A 400 caused by the thinking config is retried once
-without it. Every answer records which model produced it, which is why the
-evaluation table has a `Model` column.
+without it.
+
+If every Gemini model is out of quota and the request is text-only, the client
+falls back to Groq's OpenAI-compatible endpoint (`openai/gpt-oss-120b`) with the
+same grounded prompt. Groq never handles embeddings, vision or figure
+descriptions; those features still require Gemini. `reasoning_effort: low`
+keeps the visible answer inside the completion budget, for the same reason
+Gemini thinking is disabled. Every answer records which model produced it,
+which is why the evaluation table has a `Model` column (`groq:...` for the
+fallback).
 
 Embeddings use a separate quota (100 texts/minute on the free tier). The index
 build sends 30 texts per request, pauses 20 seconds, and saves partial vectors

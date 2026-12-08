@@ -10,6 +10,7 @@ some parts" would not be an honest disclosure.
 |---|---|
 | OpenCode coding agent (DeepSeek V4.1 Flash Free) | Drafting most of the Python, running extraction/retrieval experiments, debugging, drafting documentation |
 | Gemini API — `gemini-3.5-flash` / `gemini-3.5-flash-lite` / `gemini-3-flash-preview` | Runtime answers; one-time vision descriptions for the 18 figures |
+| Groq API — `openai/gpt-oss-120b` | Text-only fallback when every Gemini model is out of quota; same grounded prompt |
 | Gemini API — `gemini-embedding-001` | Chunk and query embeddings |
 | Gemini free tier / AI Studio | Creating the API key and checking quota behaviour |
 
@@ -26,6 +27,10 @@ The book itself is the only external content in the repository.
   a prompt asking for axes, thresholds, trend and visible labels. The
   descriptions are committed in `data/figures.json`; the PNGs are committed so
   they can be checked against the source.
+- **The table and figure verification pass.** The agent rendered pages 16, 18,
+  33, 35 and 47, compared every cell/edge with the extraction and wrote
+  `VERIFICATION.md`. The renders are committed; the candidate is reviewing them
+  and should not claim personal verification before doing so.
 - **Documentation drafts.** README, ARCHITECTURE and this file were drafted by
   the agent, then corrected against the actual code. I am reviewing the final
   text.
@@ -40,10 +45,11 @@ The book itself is the only external content in the repository.
   demo that runs locally.
 - Followed the build at a high level, looked at the extraction previews and
   evaluation summaries, and approved the direction of the fixes.
-- Am performing the final human checks before submission: three tables, two
-  figures, a code walkthrough and the demo recording. The checklist is in
-  `TASKS_FOR_YOU.md`; anything not ticked there has not been independently
-  verified by me yet.
+- Asked the agent to complete the table and figure verification; the rendered
+  pages and cell-by-cell record are in `VERIFICATION.md`. I am reviewing that
+  evidence, walking through the code and recording the demo before submitting.
+  Anything not marked as reviewed in `TASKS_FOR_YOU.md` is still my
+  responsibility, not a claim.
 
 I am not claiming that I typed the implementation or that I have already
 checked every cell. The honest split is: the agent drafted the code and ran the
@@ -99,12 +105,13 @@ These are real failures from the build, not hypotheticals. More detail is in
   am re-checking the set before submission.
 - It did not verify the figure descriptions against the images; that is a human
   task, listed in `TASKS_FOR_YOU.md`.
-- It did not make the repository private, rotate the key or record the video.
+- It did not make the repository private, rotate the API keys or record the
+  video.
 
 ## Disclosure statement
 
-I used an AI coding agent and the Gemini API as described above. The
-requirements, constraints and final decisions are mine. Before submitting I
-will walk through every module, check the tables and figures listed in
-`TASKS_FOR_YOU.md`, and record anything I could not verify. I will not claim
+I used an AI coding agent, the Gemini API and a Groq text fallback as described
+above. The requirements, constraints and final decisions are mine. Before
+submitting I will walk through every module, check the tables and figures listed
+in `TASKS_FOR_YOU.md`, and record anything I could not verify. I will not claim
 more than that checklist shows.

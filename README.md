@@ -38,6 +38,8 @@ Built for the NidusLab AI Software Engineer Intern task.
 ## Quick start
 
 Requires Python 3.12 and a Gemini API key ([free tier](https://aistudio.google.com/apikey)).
+A Groq key is optional and only used as a text fallback when every Gemini model
+is out of quota; embeddings and figure descriptions still need Gemini.
 
 ```powershell
 git clone https://github.com/infi9itea/mlbot.git
@@ -77,7 +79,7 @@ installed on the build machine, so the image itself was not exercised.
 .venv\Scripts\python.exe -m pytest -q
 ```
 
-17 unit tests cover the calculator, table reconstruction, chunk integrity,
+18 unit tests cover the calculator, table reconstruction, chunk integrity,
 the API contract, table/row resolution and the known-good numbers. The 27-question end-to-end suite is in
 `data/questions.json` and is run with:
 
@@ -99,10 +101,11 @@ See [TEST_REPORT.md](TEST_REPORT.md) for the full results.
 3. **Retrieval** — Gemini embeddings + FAISS (cosine) and BM25 are fused with
    reciprocal rank fusion. An explicit `Table 3.5.1` / `Figure 7.1.1` mention
    gets a direct boost. If the embedding call fails, retrieval degrades to BM25.
-4. **Answering** — a strict prompt allows only the retrieved passages, requires
+4. **Answering** - a strict prompt allows only the retrieved passages, requires
    `[S1]`-style citations, refuses when the answer is absent, and must correct a
    false premise rather than agree with it. Only cited passages are returned as
-   sources.
+   sources. If every Gemini model is out of quota, a text-only Groq fallback
+   answers with the same prompt; vision and embeddings never leave Gemini.
 5. **Calculation** — house-price predictions, means, MSE/RMSE, percentages,
    sigmoid and similar questions are computed by a restricted AST evaluator, not
    by the model.
@@ -116,6 +119,7 @@ app/
   main.py            FastAPI: /ask, /health, demo page
   config.py          settings from .env
   gemini.py          retries, model fallback, vision, embeddings
+  groq.py            text-only fallback when Gemini quota is exhausted
   rag/
     extract.py       PDF -> headings, paragraphs, tables, figure captions
     chunk.py         -> data/chunks.json
@@ -128,13 +132,14 @@ data/
   extracted.json     41 headings, 15 tables, 18 figures
   figures/           rendered crops (committed)
   figures.json       vision descriptions (committed)
+  verification/      rendered source pages used for the manual table checks
   chunks.json        439 chunks
   index/             prebuilt FAISS + BM25 index
   questions.json     27-question evaluation set
 scripts/
   evaluate.py        end-to-end evaluation
 web/index.html       demo page
-tests/               17 unit tests
+tests/               18 unit tests
 ```
 
 ## Evaluation
@@ -150,9 +155,9 @@ including the four mistakes made while building this, are in
 
 ## Limitations
 
-- Free-tier Gemini quotas are small (20 requests/day for the main model), so
-  the service falls back to other models and returns HTTP 503 when all are
-  exhausted.
+- Free-tier Gemini quotas are small (20 requests/day for the main model). The
+  service walks the Gemini fallbacks, then a Groq text model if its key is set,
+  and returns HTTP 503 only when all of them fail.
 - Figure answers rely on one vision-generated description per figure; the PNGs
   are committed so the descriptions can be checked.
 - The extraction handles this book, not arbitrary PDFs. A different layout will
@@ -162,7 +167,9 @@ including the four mistakes made while building this, are in
 
 ## AI use
 
-Gemini wrote parts of the code and all figure descriptions, under human
-direction and review. The exact split, the prompts used and the mistakes that
-were caught are documented in [AI_USAGE.md](AI_USAGE.md) and
-[BUILD_LOG.md](BUILD_LOG.md).
+AI tools wrote most of the code, all figure descriptions and the first drafts
+of these documents, under human direction and review. The exact split, the
+prompts used and the mistakes that were caught are documented in
+[AI_USAGE.md](AI_USAGE.md) and [BUILD_LOG.md](BUILD_LOG.md). The table and
+figure checks are in [VERIFICATION.md](VERIFICATION.md).
+
