@@ -1,0 +1,46 @@
+"""Configuration, loaded from .env and overridable by environment variables."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=ROOT / ".env", env_file_encoding="utf-8", extra="ignore"
+    )
+
+    gemini_api_key: str = ""
+
+    # Primary and fallback chat/vision models. The free tier occasionally
+    # returns 503 on the newest model, so the client walks this list.
+    gemini_model: str = "gemini-3.5-flash"
+    gemini_fallback_model: str = "gemini-3.5-flash-lite"
+    gemini_preview_model: str = "gemini-3-flash-preview"
+    gemini_embedding_model: str = "gemini-embedding-001"
+    embed_dim: int = 768
+    # Gemini 3 models think by default; the thoughts are billed as output and
+    # can silently truncate short answers. 0 disables them.
+    thinking_budget: int = 0
+
+    data_dir: Path = ROOT / "data"
+    index_dir: Path = ROOT / "data" / "index"
+
+    @property
+    def pdf_path(self) -> Path:
+        return self.data_dir / "Machine_Learning_Essentials.pdf"
+
+    @property
+    def extracted_path(self) -> Path:
+        return self.data_dir / "extracted.json"
+
+    @property
+    def figures_path(self) -> Path:
+        return self.data_dir / "figures.json"
+
+
+settings = Settings()
