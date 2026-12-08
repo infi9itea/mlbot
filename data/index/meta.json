@@ -1,0 +1,12 @@
+{
+  "chunk_version": 4,
+  "count": 439,
+  "dim": 768,
+  "embedding_model": "gemini-embedding-001",
+  "types": {
+    "text": 332,
+    "table": 86,
+    "figure": 18,
+    "formula": 3
+  }
+}
