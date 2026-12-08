@@ -1,0 +1,115 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+from app.config import settings
+from app.rag.calc import calculate, evaluate
+from app.rag.chunk import build_chunks
+
+
+def test_house_model_70m2_5years():
+    chunk = {
+        "type": "text",
+        "label": "3.2 Fitting by Least Squares",
+        "page": 16,
+        "section": "3.2 Fitting by Least Squares",
+        "text": (
+            "It learns an intercept of 40, a weight of 2.1 on area in square metres, "
+            "and a weight of \u22121.5 on age in years."
+        ),
+    }
+    result = calculate(
+        "Using the fitted house-price model, what price is predicted for a 70 m2 house that is 5 years old?",
+        [chunk],
+    )
+    assert result is not None
+    assert abs(result.value - 179.5) < 1e-9
+    assert "179,500" in result.answer
+
+
+def test_percent():
+    result = calculate("What is 15% of 240?", [])
+    assert result is not None
+    assert abs(result.value - 36.0) < 1e-9
+
+
+def test_mse_with_and_separator():
+    result = calculate("What is the MSE for the residuals 2, -1 and 3?", [])
+    assert result is not None
+    assert abs(result.value - 14 / 3) < 1e-9
+    assert "4.6667" in result.answer
+
+
+def test_sigmoid():
+    result = calculate("What is the value of the sigmoid function at z = 2?", [])
+    assert result is not None
+    assert abs(result.value - 0.8807970779778823) < 1e-9
+
+
+def test_plain_expression():
+    result = calculate("Calculate 2 + 3 * 4", [])
+    assert result is not None
+    assert result.value == 14
+
+
+def test_table_column_mean():
+    chunk = {
+        "type": "table",
+        "label": "Table 1.2.1",
+        "page": 6,
+        "section": "1.2",
+        "text": (
+            "Table 1.2.1. Toy data.\n"
+            "| House | Area (m2) | Price ($1000) |\n"
+            "|---|---|---|\n"
+            "| 1 | 82 | 210 |\n"
+            "| 2 | 120 | 345 |\n"
+        ),
+    }
+    result = calculate("What is the mean price of the houses in Table 1.2.1?", [chunk])
+    assert result is not None
+    assert abs(result.value - 277.5) < 1e-9
+
+
+def test_code_is_not_executed():
+    with pytest.raises(ValueError):
+        evaluate("__import__('os').system('echo pwned')")
+    with pytest.raises(ValueError):
+        evaluate("2 ** 100")
+
+
+def test_hunky_extraction_counts():
+    data = json.loads(Path(settings.extracted_path).read_text(encoding="utf-8"))
+    assert len(data["tables"]) == 15
+    assert len(data["figures"]) == 18
+    assert all(1 <= t["page"] <= 48 for t in data["tables"] + data["figures"])
+
+
+def test_table_a11_slow_rows():
+    data = json.loads(Path(settings.extracted_path).read_text(encoding="utf-8"))
+    table = next(t for t in data["tables"] if t["label"] == "Table A.1.1")
+    header = [h.lower() for h in table["header"]]
+    slow = header.index("scales to big data")
+    knn = next(row for row in table["rows"] if row[0].lower().startswith("k-nearest"))
+    svm = next(row for row in table["rows"] if row[0].lower().startswith("kernel svm"))
+    assert knn[slow].strip().lower() == "slow"
+    assert svm[slow].strip().lower() == "slow"
+
+
+def test_figure_caption_is_complete():
+    data = json.loads(Path(settings.extracted_path).read_text(encoding="utf-8"))
+    figure = next(f for f in data["figures"] if f["label"] == "Figure 7.1.1")
+    assert "readable rule" in figure["caption"]
+
+
+def test_chunks_are_stable_and_complete():
+    chunks = build_chunks()
+    ids = [chunk["id"] for chunk in chunks]
+    assert len(ids) == len(set(ids))
+    assert sum(1 for c in chunks if c["type"] == "table") >= 15
+    assert sum(1 for c in chunks if c["type"] == "figure") == 18
+    assert sum(1 for c in chunks if c["type"] == "formula") >= 3
+    assert any(c["id"].startswith("table-A-1-1-r") for c in chunks)
