@@ -1,0 +1,336 @@
+"""Deterministic calculations. The language model never does arithmetic.
+
+Every handler returns a sentence that already contains the result, so the
+number the user sees came from Python. Handlers are deliberately narrow: a
+calculation is attempted only when the question matches a known shape, and the
+pipeline falls back to normal retrieval otherwise.
+
+Supported shapes
+----------------
+* the book's fitted house-price model (intercept, area weight, age weight)
+* mean / sum / median / min / max of an explicit list of numbers
+* MSE and RMSE of a list of residuals
+* mean / sum / max / ... of a numeric column of a retrieved table
+* percentages ("15% of 240")
+* sigmoid(z)
+* plain arithmetic expressions ("40 + 2.1 * 120")
+"""
+
+from __future__ import annotations
+
+import ast
+import math
+import re
+from dataclasses import dataclass
+
+NUMBER = r"-?\d+(?:\.\d+)?"
+MINUS = "\u2212"
+
+AGGREGATES = {
+    "mean": "mean",
+    "average": "mean",
+    "avg": "mean",
+    "sum": "sum",
+    "total": "sum",
+    "median": "median",
+    "max": "max",
+    "maximum": "max",
+    "min": "min",
+    "minimum": "min",
+}
+
+
+@dataclass
+class CalcResult:
+    answer: str
+    expression: str
+    value: float
+    chunk: dict | None = None
+
+
+def normalise(text: str) -> str:
+    return (
+        text.replace(MINUS, "-")
+        .replace("\u00d7", "*")
+        .replace("\u00f7", "/")
+        .replace("\u00b2", "^2")
+        .strip()
+    )
+
+
+def fmt(value: float) -> str:
+    if abs(value - round(value)) < 1e-9:
+        return f"{int(round(value)):,}"
+    return f"{value:,.4f}".rstrip("0").rstrip(".")
+
+
+def parse_numbers(text: str) -> list[float]:
+    text = normalise(text)
+    found = re.findall(r"-?\d+(?:\.\d+)?", text)
+    values = []
+    for item in found:
+        try:
+            values.append(float(item))
+        except ValueError:
+            continue
+    return values
+
+
+# --- safe arithmetic -----------------------------------------------------
+
+_ALLOWED = (
+    ast.Expression,
+    ast.BinOp,
+    ast.UnaryOp,
+    ast.Constant,
+    ast.Add,
+    ast.Sub,
+    ast.Mult,
+    ast.Div,
+    ast.Pow,
+    ast.USub,
+    ast.UAdd,
+    ast.Mod,
+)
+
+
+def evaluate(expression: str) -> float:
+    expression = normalise(expression).replace("^", "**")
+    tree = ast.parse(expression, mode="eval")
+    for node in ast.walk(tree):
+        if not isinstance(node, _ALLOWED):
+            raise ValueError(f"unsupported expression element: {type(node).__name__}")
+    value = _eval_node(tree.body)
+    if not math.isfinite(value) or abs(value) > 1e12:
+        raise ValueError("result out of range")
+    return float(value)
+
+
+def _eval_node(node: ast.AST) -> float:
+    if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
+        return float(node.value)
+    if isinstance(node, ast.UnaryOp):
+        operand = _eval_node(node.operand)
+        return -operand if isinstance(node.op, ast.USub) else operand
+    if isinstance(node, ast.BinOp):
+        left, right = _eval_node(node.left), _eval_node(node.right)
+        if isinstance(node.op, ast.Add):
+            return left + right
+        if isinstance(node.op, ast.Sub):
+            return left - right
+        if isinstance(node.op, ast.Mult):
+            return left * right
+        if isinstance(node.op, ast.Div):
+            return left / right
+        if isinstance(node.op, ast.Pow):
+            if abs(right) > 12:
+                raise ValueError("exponent too large")
+            return left**right
+        if isinstance(node.op, ast.Mod):
+            return left % right
+    raise ValueError("unsupported node")
+
+
+# --- handlers ------------------------------------------------------------
+
+def house_linear(question: str, chunks: list[dict]) -> CalcResult | None:
+    """The fitted model in Section 3.2: price = 40 + 2.1*area - 1.5*age."""
+    source = next((c for c in chunks if "intercept of" in c["text"] and "weight of" in c["text"]), None)
+    if source is None:
+        return None
+    text = normalise(source["text"])
+    intercept = re.search(r"intercept of (" + NUMBER + ")", text)
+    area_w = re.search(r"weight of (" + NUMBER + r") on area", text)
+    age_w = re.search(r"weight of (" + NUMBER + r") on age", text)
+    if not (intercept and area_w and age_w):
+        return None
+
+    area = re.search(r"(" + NUMBER + r")\s*(?:m2|m\^2|square\s*met)", normalise(question))
+    age = re.search(r"(" + NUMBER + r")\s*(?:years?|yrs?|year-old)\b", normalise(question), re.I)
+    if not age:
+        age = re.search(r"aged\s*(" + NUMBER + ")", normalise(question), re.I)
+    if not area and not age:
+        return None
+    area_value = float(area.group(1)) if area else 0.0
+    age_value = float(age.group(1)) if age else 0.0
+    a, b, c = float(intercept.group(1)), float(area_w.group(1)), float(age_w.group(1))
+    value = a + b * area_value + c * age_value
+
+    expression = f"{fmt(a)} + {fmt(b)} * {fmt(area_value)} - {fmt(abs(c))} * {fmt(age_value)}"
+    if c < 0:
+        expression = f"{fmt(a)} + {fmt(b)} * {fmt(area_value)} - {fmt(abs(c))} * {fmt(age_value)}"
+    else:
+        expression = f"{fmt(a)} + {fmt(b)} * {fmt(area_value)} + {fmt(c)} * {fmt(age_value)}"
+
+    dollars = value * 1000
+    answer = (
+        f"Using the model in {source['section']} (price in thousands of dollars): "
+        f"{expression} = {fmt(value)}, i.e. ${fmt(dollars)}."
+    )
+    return CalcResult(answer=answer, expression=expression, value=value, chunk=source)
+
+
+def error_metrics(question: str, chunks: list[dict]) -> CalcResult | None:
+    q = normalise(question).replace(" and ", ", ")
+    match = re.search(
+        r"\b(mse|mean squared error|rmse|root mean squared error)\b"
+        r"[^0-9\-]{0,40}((?:-?\d+(?:\.\d+)?[\s,;]+){1,}-?\d+(?:\.\d+)?)",
+        q,
+        re.I,
+    )
+    if not match:
+        return None
+    kind = match.group(1).lower()
+    values = parse_numbers(match.group(2))
+    if len(values) < 2:
+        return None
+    mse = sum(v * v for v in values) / len(values)
+    value = math.sqrt(mse) if kind.startswith("rmse") or kind.startswith("root") else mse
+    label = "RMSE" if kind.startswith("rmse") or kind.startswith("root") else "MSE"
+    source = next((c for c in chunks if "squared error" in c["text"].lower() or "MSE" in c["text"]), None)
+    answer = f"The {label} of the residuals {values} is {fmt(value)}."
+    return CalcResult(answer=answer, expression=f"{label}{values}", value=value, chunk=source)
+
+
+def list_stat(question: str) -> CalcResult | None:
+    match = re.search(
+        r"\b(mean|average|avg|sum|total|median|max|maximum|min|minimum)\b"
+        r"[^0-9\-]{0,40}((?:-?\d+(?:\.\d+)?[\s,;]+){1,}-?\d+(?:\.\d+)?)",
+        normalise(question).replace(" and ", ", "),
+        re.I,
+    )
+    if not match:
+        return None
+    op = AGGREGATES[match.group(1).lower()]
+    values = parse_numbers(match.group(2))
+    if len(values) < 2:
+        return None
+    value = {
+        "mean": sum(values) / len(values),
+        "sum": sum(values),
+        "median": sorted(values)[len(values) // 2]
+        if len(values) % 2
+        else sum(sorted(values)[len(values) // 2 - 1 : len(values) // 2 + 1]) / 2,
+        "max": max(values),
+        "min": min(values),
+    }[op]
+    word = "average" if op == "mean" else op
+    answer = f"The {word} of {values} is {fmt(value)}."
+    return CalcResult(answer=answer, expression=f"{word}{values}", value=value)
+
+
+def table_column(question: str, chunks: list[dict]) -> CalcResult | None:
+    q = question.lower()
+    op_match = re.search(
+        r"\b(mean|average|avg|sum|total|median|max|maximum|min|minimum)\b", q
+    )
+    if not op_match:
+        return None
+    op = AGGREGATES[op_match.group(1)]
+    tail = q[op_match.end() : op_match.end() + 80]
+    tables = [c for c in chunks if c["type"] == "table"]
+    for chunk in tables:
+        lines = [line.strip() for line in chunk["text"].splitlines() if line.strip().startswith("|")]
+        if len(lines) < 3:
+            continue
+        header = [cell.strip() for cell in lines[0].strip("|").split("|")]
+        best = None
+        for index, name in enumerate(header):
+            words = re.findall(r"[a-zA-Z]+", name.lower())
+            for word in words:
+                if len(word) < 3 or word not in tail:
+                    continue
+                # Prefer the column named closest to the aggregate keyword:
+                # "average price of the five houses" must pick Price, not House.
+                score = (tail.find(word), -len(word))
+                if best is None or score < best[0]:
+                    best = (score, index, name)
+        if best is None:
+            continue
+        _, index, name = best
+        values = []
+        for line in lines[2:]:
+            cells = [cell.strip() for cell in line.strip("|").split("|")]
+            if index >= len(cells):
+                continue
+            number = re.search(NUMBER, cells[index].replace(",", ""))
+            if number:
+                values.append(float(number.group(0)))
+        if len(values) < 2:
+            continue
+        value = {
+            "mean": sum(values) / len(values),
+            "sum": sum(values),
+            "median": sorted(values)[len(values) // 2],
+            "max": max(values),
+            "min": min(values),
+        }[op]
+        word = "average" if op == "mean" else op
+        answer = (
+            f"The {word} of the \"{name}\" column in {chunk['label']} is {fmt(value)} "
+            f"(from {values})."
+        )
+        return CalcResult(answer=answer, expression=f"{word} {name}{values}", value=value, chunk=chunk)
+    return None
+
+
+def percent(question: str) -> CalcResult | None:
+    match = re.search(
+        r"(" + NUMBER + r")\s*(?:%|percent)\s*(?:of)\s*\$?(" + NUMBER + r")",
+        normalise(question),
+        re.I,
+    )
+    if not match:
+        return None
+    part, whole = float(match.group(1)), float(match.group(2))
+    value = part / 100.0 * whole
+    answer = f"{fmt(part)}% of {fmt(whole)} is {fmt(value)}."
+    return CalcResult(answer=answer, expression=f"{fmt(part)}% of {fmt(whole)}", value=value)
+
+
+def sigmoid(question: str) -> CalcResult | None:
+    match = re.search(
+        r"sigmoid(?:\s+function)?\s*(?:of|at|for)?\s*(?:z\s*=\s*)?\(?\s*(" + NUMBER + r")",
+        normalise(question),
+        re.I,
+    )
+    if not match:
+        return None
+    z = float(match.group(1))
+    value = 1.0 / (1.0 + math.exp(-z))
+    answer = f"sigmoid({fmt(z)}) = 1 / (1 + e^(-{fmt(z)})) = {fmt(value)}."
+    return CalcResult(answer=answer, expression=f"sigmoid({fmt(z)})", value=value)
+
+
+def expression(question: str) -> CalcResult | None:
+    text = normalise(question)
+    match = re.search(
+        r"(?<![\w.])(" + NUMBER + r"(?:\s*[+\-*/^]\s*" + NUMBER + r")+)(?![\w.])",
+        text,
+    )
+    if not match:
+        return None
+    expr = match.group(1).replace(",", "")
+    has_strong_op = bool(re.search(r"[*/^]", expr))
+    has_keyword = bool(
+        re.search(r"\b(calculate|compute|evaluate|sum|total|plus|minus|times|difference|result)\b", text, re.I)
+    )
+    if not has_strong_op and not has_keyword:
+        return None
+    try:
+        value = evaluate(expr)
+    except (ValueError, ZeroDivisionError, SyntaxError):
+        return None
+    answer = f"The result of {expr.strip()} is {fmt(value)}."
+    return CalcResult(answer=answer, expression=expr.strip(), value=value)
+
+
+def calculate(question: str, chunks: list[dict]) -> CalcResult | None:
+    for handler in (house_linear, error_metrics, list_stat, table_column, percent, sigmoid, expression):
+        try:
+            result = handler(question, chunks) if handler.__code__.co_argcount == 2 else handler(question)
+        except (ValueError, ZeroDivisionError, OverflowError, re.error):
+            result = None
+        if result is not None:
+            return result
+    return None

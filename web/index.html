@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Machine Learning Essentials — Ask the book</title>
+<style>
+  :root {
+    --ink: #14161a;
+    --muted: #5b6470;
+    --line: #e3e7ed;
+    --bg: #f7f8fa;
+    --card: #ffffff;
+    --accent: #2f4cdd;
+    --accent-soft: #eef1ff;
+    --table: #0f766e;
+    --figure: #b45309;
+    --formula: #7c3aed;
+    --text: #475569;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 56px 20px 80px; }
+  header { margin-bottom: 28px; }
+  .kicker { color: var(--accent); font-weight: 650; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+  h1 { font-size: clamp(28px, 4.4vw, 40px); line-height: 1.15; letter-spacing: -0.02em; margin: 8px 0 10px; }
+  .lede { color: var(--muted); margin: 0; max-width: 60ch; }
+  form { display: flex; gap: 10px; margin: 28px 0 14px; }
+  input[type="text"] {
+    flex: 1; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px;
+    font: inherit; background: var(--card); color: var(--ink); outline: none;
+  }
+  input[type="text"]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  button {
+    border: 0; border-radius: 12px; padding: 0 22px; font: inherit; font-weight: 650;
+    background: var(--accent); color: #fff; cursor: pointer;
+  }
+  button:disabled { opacity: .55; cursor: progress; }
+  .examples { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 30px; }
+  .chip {
+    border: 1px solid var(--line); background: transparent; color: var(--muted);
+    border-radius: 999px; padding: 6px 12px; font-size: 13.5px; cursor: pointer;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px 24px; }
+  .card h2 { font-size: 13px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
+  .answer { margin: 0; white-space: pre-wrap; }
+  .answer .cite { color: var(--accent); font-weight: 650; font-size: 12px; vertical-align: 2px; }
+  .source { display: flex; gap: 12px; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--line); }
+  .source:first-of-type { border-top: 0; }
+  .badge {
+    font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+    padding: 3px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); flex: none;
+  }
+  .badge.table { background: #ecfdf5; color: var(--table); }
+  .badge.figure { background: #fff7ed; color: var(--figure); }
+  .badge.formula { background: #f5f3ff; color: var(--formula); }
+  .badge.text { background: #eef2ff; color: var(--text); }
+  .source a { color: var(--ink); text-decoration: none; font-weight: 600; }
+  .source a:hover { color: var(--accent); }
+  .source small { color: var(--muted); display: block; }
+  .empty { color: var(--muted); margin: 0; }
+  .status { min-height: 24px; color: var(--muted); font-size: 14px; margin: 14px 0; }
+  .error { color: #b91c1c; }
+  footer { margin-top: 34px; color: var(--muted); font-size: 13.5px; }
+  @media (max-width: 560px) { form { flex-direction: column; } button { padding: 13px; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="kicker">Machine Learning Essentials · 48 pages</div>
+    <h1>Ask the book a question.</h1>
+    <p class="lede">Answers come only from the book, with the page and source type behind every claim. If the book does not cover it, you will be told so.</p>
+  </header>
+
+  <form id="ask-form">
+    <input id="question" type="text" name="question" autocomplete="off"
+           placeholder="e.g. Why does ridge regression keep weights small?" aria-label="Your question" required />
+    <button id="submit" type="submit">Ask</button>
+  </form>
+
+  <div class="examples" id="examples">
+    <button class="chip" type="button">Which algorithms scale poorly to big data?</button>
+    <button class="chip" type="button">A 70 m² house is 5 years old. What price does the model predict?</button>
+    <button class="chip" type="button">Does ridge regression set weights exactly to zero?</button>
+    <button class="chip" type="button">What is the capital of France?</button>
+  </div>
+
+  <p class="status" id="status" aria-live="polite"></p>
+
+  <section id="result" hidden>
+    <div class="card" style="margin-bottom:14px">
+      <h2>Answer</h2>
+      <p class="answer" id="answer"></p>
+    </div>
+    <div class="card">
+      <h2>Sources</h2>
+      <div id="sources"></div>
+    </div>
+  </section>
+
+  <footer>Grounded retrieval over <em>Machine Learning Essentials</em>. Figures indexed once with vision; calculations run in Python.</footer>
+</main>
+
+<script>
+const form = document.getElementById("ask-form");
+const input = document.getElementById("question");
+const submit = document.getElementById("submit");
+const status = document.getElementById("status");
+const result = document.getElementById("result");
+const answerEl = document.getElementById("answer");
+const sourcesEl = document.getElementById("sources");
+
+document.getElementById("examples").addEventListener("click", (event) => {
+  if (event.target.classList.contains("chip")) {
+    input.value = event.target.textContent.trim();
+    form.requestSubmit();
+  }
+});
+
+function escapeHtml(value) {
+  return value.replace(/[&<>"']/g, (ch) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[ch]));
+}
+
+function renderAnswer(text) {
+  return escapeHtml(text).replace(/\[S(\d+)\]/g, '<span class="cite">[$1]</span>');
+}
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const question = input.value.trim();
+  if (!question) return;
+
+  submit.disabled = true;
+  status.textContent = "Searching the book…";
+  status.classList.remove("error");
+  result.hidden = true;
+
+  try {
+    const response = await fetch("/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question }),
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.detail || "Request failed");
+
+    answerEl.innerHTML = renderAnswer(data.answer);
+    sourcesEl.innerHTML = "";
+    if (!data.sources.length) {
+      sourcesEl.innerHTML = '<p class="empty">No source: the book does not contain an answer to this question.</p>';
+    } else {
+      for (const source of data.sources) {
+        const row = document.createElement("div");
+        row.className = "source";
+        row.innerHTML =
+          `<span class="badge ${source.type}">${source.type}</span>` +
+          `<div><a href="#" aria-label="Source page ${source.page}">${escapeHtml(source.label)}</a>` +
+          `<small>Page ${source.page} · ${escapeHtml(source.section)}</small></div>`;
+        sourcesEl.appendChild(row);
+      }
+    }
+    result.hidden = false;
+    status.textContent = "";
+  } catch (error) {
+    status.textContent = error.message || "Something went wrong. Is the API running?";
+    status.classList.add("error");
+  } finally {
+    submit.disabled = false;
+    input.focus();
+  }
+});
+</script>
+</body>
+</html>
