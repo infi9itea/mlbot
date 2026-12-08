@@ -165,6 +165,12 @@ including the four mistakes made while building this, are in
 - Answers are grounded but not formally verified; the evaluation is a
   heuristic checker plus manual review.
 
+## Reading the code
+
+[CODE_TOUR.md](CODE_TOUR.md) traces one question through every module, lists the
+decisions worth defending and suggests experiments that make each behaviour
+visible.
+
 ## AI use
 
 AI tools wrote most of the code, all figure descriptions and the first drafts
