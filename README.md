@@ -144,14 +144,14 @@ tests/               18 unit tests
 
 ## Evaluation
 
-The 27-question suite has been run end-to-end twice. Each full run passed
-26/27, with a different single retrieval failure (P2, then C2). Row-level table
-chunks fixed P2; preferring the whole table when a question names one fixed C2.
-Both failing questions pass now. The committed merged report is 27/27: 26
-answers from the final full run plus the C2 re-run. It covers 5 text, 5 table, 5
-figure, 5 calculation, 5 not-in-book and 2 false-premise questions. Details,
-including the four mistakes made while building this, are in
-[TEST_REPORT.md](TEST_REPORT.md).
+The 27-question suite has been run end-to-end three times. The first two full
+runs passed 26/27, with a different single retrieval failure each (P2, then C2).
+Row-level table chunks fixed P2; preferring the whole table when a question
+names one fixed C2. The final full run passed 27/27 with no carried-over
+answers, and that run is the committed `data/eval_results.md`. The suite covers
+5 text, 5 table, 5 figure, 5 calculation, 5 not-in-book and 2 false-premise
+questions. Details, including the four mistakes made while building this, are
+in [TEST_REPORT.md](TEST_REPORT.md).
 
 ## Limitations
 

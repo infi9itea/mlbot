@@ -45,16 +45,18 @@ page, required terms in the answer, and no sources for refusals.
 
 ### Full-suite runs
 
-Two complete runs were performed on 8 December. Both passed 26/27, but each
-failed a different question. That is useful: the second run caught a regression
-introduced by the fix for the first.
+Three complete runs were performed on 8 December. The first two passed 26/27,
+each failing a different question; the third passed all 27 in one run. That
+progression is useful: Run B caught a regression introduced by the fix for Run
+A, and Run C confirmed both fixes together.
 
 | Run | Chunks | Failure | Cause | Fix |
 |---|---|---|---|---|
 | A | 368 | P2 | whole-table embedding diluted the decision-tree row | one chunk per table row |
 | B | 439 | C2 | table-label map resolved to the last row chunk, so the calculator never saw the full table | prefer the full table for a named table; skip row chunks in column aggregates |
+| C | 439 | none | — | — |
 
-| Category | Run A | Run B | Final merged |
+| Category | Run A | Run B | Run C |
 |---|---|---|---|
 | text | 5/5 | 5/5 | 5/5 |
 | table | 5/5 | 5/5 | 5/5 |
@@ -84,7 +86,8 @@ than two values, so it fell through to the LLM.
 
 **Fix B.** `by_label` now prefers the canonical chunk whose ID does not end in
 `-rNN`, and `table_column` ignores row chunks explicitly. Two regression tests
-pin both behaviours. A targeted re-run passed:
+pin both behaviours. A targeted re-run merged the fresh C2 result with the
+carried-over Run B answers and passed:
 
 ```
 C2  asking: What is the mean price of the five houses in Table 1.2.1? ...
@@ -92,17 +95,18 @@ C2  asking: What is the mean price of the five houses in Table 1.2.1? ...
 27/27 passed; wrote data/eval_results.json and data/eval_results.md
 ```
 
-The committed report is the merged result: 26 answers carried over from Run B
-plus the C2 re-run. Its header says "partial re-run of C2 (26 results carried
-over from the last full run)" so the provenance is not hidden. A single
-all-in-one 27/27 run is the next confirmation to record when quota allows.
+Then the whole suite was run once more from scratch, with no carried-over
+results — Run C. It passed 27/27. The committed `data/eval_results.md` is that
+single run; its header reads "Scope: full suite".
 
-### Final merged result
+### Final result
 
 `data/eval_results.md` (27/27) includes the per-question model, sources and
-answer excerpt. The generation answers in Run B came from
+answer excerpt. In Run C, all 20 generated answers came from
 `gemini-3.5-flash-lite` because the `gemini-3.5-flash` daily quota was already
-exhausted; arithmetic and threshold refusals record `python` or no model.
+exhausted; the five calculator questions record `python`, and the two
+threshold refusals record no model. The Groq fallback was configured for this
+run but was not needed.
 
 ### Known-good answers from manual checks
 
@@ -214,7 +218,8 @@ declined and the LLM, correctly following "never do arithmetic", refused.
 `test_retriever_prefers_full_table_for_identifier` and
 `test_table_column_mean_ignores_row_chunks`. C2 now returns 274.6 from Python.
 
-**Evidence.** The targeted C2 run passed and the merged report is 27/27. This
+**Evidence.** The targeted C2 run passed, and the next full run passed 27/27
+with no carried-over answers. This
 is the most useful bug in the project: the fix for one retrieval problem created
 a subtler one, and only a full-suite re-run caught it.
 

@@ -3,7 +3,7 @@
     "id": "T1",
     "category": "text",
     "question": "What is overfitting?",
-    "answer": "A model overfits when it learns the noise and accidental quirks of its particular training sample alongside the real pattern [S1]. It performs very well on the training data but noticeably worse on new data [S1].",
+    "answer": "Overfitting occurs when a model learns the noise and accidental quirks of its particular training sample along with the real pattern [S1]. As a result, it performs very well on the training data but noticeably worse on new data [S1].",
     "sources": [
       {
         "section": "3.3 Flexibility, Underfitting and Overfitting",
@@ -15,7 +15,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 17.49,
+    "latency_s": 28.14,
     "passed": true,
     "notes": []
   },
@@ -23,19 +23,25 @@
     "id": "T2",
     "category": "text",
     "question": "What is the bias-variance trade-off?",
-    "answer": "The bias–variance trade-off is the principle that a model’s expected error on new data consists of bias, variance, and irreducible noise, and that making a model more flexible usually lowers bias while raising variance [S1]. The best model lies at the level of complexity where their combined error is smallest [S1].",
+    "answer": "The bias–variance trade-off is the principle stating that a model’s expected error on new data consists of bias, variance, and irreducible noise [S1]. Making a model more flexible usually lowers bias while raising variance [S1]. Too little flexibility underfits, while too much overfits [S2]. The best model lies at the level of complexity where their combined error is smallest [S1].",
     "sources": [
       {
         "section": "3.4 The Bias–Variance Trade-off",
         "page": 17,
         "type": "text",
         "label": "3.4 The Bias–Variance Trade-off"
+      },
+      {
+        "section": "3.6 Measuring Regression Quality",
+        "page": 19,
+        "type": "text",
+        "label": "3.6 Measuring Regression Quality"
       }
     ],
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 17.5,
+    "latency_s": 27.45,
     "passed": true,
     "notes": []
   },
@@ -43,7 +49,7 @@
     "id": "T3",
     "category": "text",
     "question": "What is cross-validation?",
-    "answer": "Cross-validation divides the training data into $k$ equal parts called folds [S1]. The model is trained $k$ times, each time holding out a different fold for evaluation and training on the rest, and the $k$ scores are averaged to give a more reliable estimate than a single split [S1].",
+    "answer": "Cross-validation is a technique that divides the training data into $k$ equal parts called folds [S1]. The model is trained $k$ times, holding out a different fold for evaluation each time while training on the remaining data, and the $k$ scores are then averaged to provide a reliable performance estimate [S1].",
     "sources": [
       {
         "section": "5.2 Cross-Validation",
@@ -55,7 +61,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 21.98,
+    "latency_s": 26.06,
     "passed": true,
     "notes": []
   },
@@ -75,7 +81,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 24.51,
+    "latency_s": 26.34,
     "passed": true,
     "notes": []
   },
@@ -83,7 +89,7 @@
     "id": "T5",
     "category": "text",
     "question": "What is supervised learning?",
-    "answer": "Supervised learning is learning from labelled data where the algorithm sees examples together with their correct targets and learns a mapping from features to targets that can be applied to new, unlabelled cases [S1]. Its typical goal is to predict labels for new cases [S2], and it divides into regression (continuous targets) and classification (categories) [S3].",
+    "answer": "Supervised learning is learning from labelled data, where the algorithm sees examples together with their correct targets and learns a mapping from features to targets that can be applied to new, unlabelled cases [S1]. Its typical goal is to predict labels for new cases, using training signals consisting of inputs with correct labels [S2]. Example algorithms include linear and logistic regression, trees, SVM, and neural networks [S2]. Supervised learning divides into regression (continuous targets) and classification (categories) [S3].",
     "sources": [
       {
         "section": "1.3 Types of Learning",
@@ -107,7 +113,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 21.04,
+    "latency_s": 22.18,
     "passed": true,
     "notes": []
   },
@@ -115,7 +121,7 @@
     "id": "B1",
     "category": "table",
     "question": "According to Table A.1.1, which algorithms scale poorly to big data?",
-    "answer": "According to Table A.1.1, the algorithms that scale slowly to big data are Kernel SVM and k-nearest neighbours [S2, S3].",
+    "answer": "According to Table A.1.1, the algorithms that scale slowly (or \"slow\") to big data are k-nearest neighbours and Kernel SVM [S1].",
     "sources": [
       {
         "section": "A.1 Algorithm Selection Guide",
@@ -127,7 +133,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 24.96,
+    "latency_s": 24.01,
     "passed": true,
     "notes": []
   },
@@ -135,7 +141,7 @@
     "id": "B2",
     "category": "table",
     "question": "According to Table 3.5.1, does ridge regression set weights exactly to zero?",
-    "answer": "According to Table 3.5.1, ridge regression does not set weights exactly to zero [S3].",
+    "answer": "According to Table 3.5.1, ridge regression does not set weights exactly to zero [S2].",
     "sources": [
       {
         "section": "3.5 Regularisation",
@@ -147,7 +153,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 24.43,
+    "latency_s": 24.2,
     "passed": true,
     "notes": []
   },
@@ -167,7 +173,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 24.04,
+    "latency_s": 18.28,
     "passed": true,
     "notes": []
   },
@@ -175,7 +181,7 @@
     "id": "B4",
     "category": "table",
     "question": "According to Table 6.1.1, which distance measure is used for documents and embeddings?",
-    "answer": "According to Table 6.1.1, the distance measure used for documents, word embeddings, and image embeddings is the Cosine distance [S1, S2].",
+    "answer": "According to Table 6.1.1, the cosine distance measure is used for documents, word embeddings, and image embeddings [S1, S2].",
     "sources": [
       {
         "section": "6.1 k-Nearest Neighbours",
@@ -187,7 +193,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 17.04,
+    "latency_s": 23.59,
     "passed": true,
     "notes": []
   },
@@ -195,7 +201,7 @@
     "id": "B5",
     "category": "table",
     "question": "Compare bagging and boosting using Table 7.2.1.",
-    "answer": "Based on Table 7.2.1, bagging (and random forest) versus gradient boosting compare as follows:\n\n* **How learners are trained:** Bagging uses learners trained independently, in parallel, while gradient boosting trains them one after another [S4].\n* **Typical base learner:** Bagging uses deep trees, whereas gradient boosting uses shallow trees [S2].\n* **Mainly reduces:** Bagging reduces variance, and gradient boosting reduces bias [S1].\n* **Risk of overfitting:** Bagging has a low risk, while gradient boosting has a higher risk and needs early stopping [S5].\n* **Key settings:** Bagging uses the number of trees and features per split; gradient boosting uses the number of trees, depth, and learning rate [S6].",
+    "answer": "Based on Table 7.2.1, bagging (and random forest) versus gradient boosting are compared across several aspects:\n- **How learners are trained**: Bagging is trained independently and in parallel, whereas gradient boosting is trained one after another [S4].\n- **Typical base learner**: Bagging uses deep trees, while gradient boosting uses shallow trees [S2].\n- **Mainly reduces**: Bagging reduces variance, whereas gradient boosting reduces bias [S1].\n- **Risk of overfitting**: Bagging has a low risk, while gradient boosting has a higher risk and needs early stopping [S5].\n- **Key settings**: Bagging settings include the number of trees and features per split, whereas gradient boosting settings include the number of trees, depth, and learning rate [S6].",
     "sources": [
       {
         "section": "7.2 Ensemble Methods",
@@ -207,7 +213,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 22.02,
+    "latency_s": 17.59,
     "passed": true,
     "notes": []
   },
@@ -215,7 +221,7 @@
     "id": "F1",
     "category": "figure",
     "question": "In Figure 7.1.1, an applicant has income of 30k and a guarantor. Should the loan be approved or rejected?",
-    "answer": "Based on Figure 7.1.1, the root node asks if income is above 40k [S1]. Since the applicant's income is 30k (which is 'no'), the tree splits to a secondary decision node asking 'Has guarantor?' [S1]. Because the applicant has a guarantor ('yes'), the outcome at the leaf node is 'Approve' [S1].",
+    "answer": "According to Figure 7.1.1, the root node evaluates if income is above 40k [S1]. For an income of 30k (which is 'no'), the tree splits to a secondary decision node asking 'Has guarantor?' [S1]. For 'yes' (having a guarantor), the outcome at the leaf node is 'Approve' [S1]. Therefore, the loan should be approved [S1].",
     "sources": [
       {
         "section": "7.1 Decision Trees",
@@ -227,7 +233,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 26.58,
+    "latency_s": 24.12,
     "passed": true,
     "notes": []
   },
@@ -235,7 +241,7 @@
     "id": "F2",
     "category": "figure",
     "question": "In Figure 7.1.1, an applicant has income of 50k and a debt ratio of 0.5. Should the loan be approved or rejected?",
-    "answer": "Based on Figure 7.1.1, the applicant's income is above 40k ('yes'), which leads to evaluating the debt ratio condition: 'Debt ratio above 0.45?' [S1]. Since the applicant's debt ratio is 0.5 (which is above 0.45), the outcome for 'yes' is 'Reject' [S1].",
+    "answer": "Based on Figure 7.1.1, an income of 50k evaluates as \"yes\" for \"Income above 40k?\". Then, the tree evaluates \"Debt ratio above 0.45?\". Since the debt ratio is 0.5 (which is above 0.45), the result is \"Reject\" for \"yes\" [S1].",
     "sources": [
       {
         "section": "7.1 Decision Trees",
@@ -247,7 +253,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 20.65,
+    "latency_s": 25.88,
     "passed": true,
     "notes": []
   },
@@ -255,7 +261,7 @@
     "id": "F3",
     "category": "figure",
     "question": "What does Figure 6.1.1 show about k = 1 and k = 75?",
-    "answer": "Figure 6.1.1 shows that for $k = 1$, the decision boundaries are complex and jagged, which overfits the training noise [S2]. For $k = 75$, the boundary is oversmoothed, leading to underfitting [S2].",
+    "answer": "Figure 6.1.1 shows the decision regions of a k-NN classifier on two interleaved crescents [S2]. Specifically, it shows that for $k = 1$, the model overfits the training noise with complex, jagged decision boundaries (one neighbour overfits) [S2]. For $k = 75$, the model oversmooths the boundary, leading to underfitting (seventy-five oversmooth) [S2].",
     "sources": [
       {
         "section": "6.1 k-Nearest Neighbours",
@@ -267,7 +273,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 20.33,
+    "latency_s": 23.85,
     "passed": true,
     "notes": []
   },
@@ -275,7 +281,7 @@
     "id": "F4",
     "category": "figure",
     "question": "What does Figure 3.2.1 show?",
-    "answer": "Figure 3.2.1 illustrates a linear regression model fitted to 30 noisy observations on a scatter plot [S1]. The horizontal axis represents Feature x (from 0 to 10), and the vertical axis represents Target y (from 5 to 25) [S1]. Blue circular markers show the observations, and a solid orange line displays the fitted linear equation ($\\hat{y} = 1.91x + 3.43$) [S1]. Vertical dotted gray line segments connect each observed data point to the regression line to highlight residuals or prediction errors, demonstrating how ordinary least-squares minimizes these vertical residual distances to find the optimal linear trend line [S1].",
+    "answer": "Figure 3.2.1 shows a least-squares line fitted to 30 noisy observations in a scatter plot [S1]. The horizontal axis represents Feature x (ranging from 0 to 10) and the vertical axis represents Target y (ranging from 5 to 25) [S1]. Blue circular markers denote the observations, and a solid orange line shows the fitted linear equation $\\hat{y} = 1.91x + 3.43$ [S1]. Vertical dotted gray line segments connect each observed data point to the regression line to highlight residuals or prediction errors, illustrating how ordinary least-squares minimizes these vertical residual distances to find the optimal linear trend line [S1].",
     "sources": [
       {
         "section": "3.2 Fitting by Least Squares",
@@ -287,7 +293,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 18.14,
+    "latency_s": 17.39,
     "passed": true,
     "notes": []
   },
@@ -295,7 +301,7 @@
     "id": "F5",
     "category": "figure",
     "question": "What does Figure 5.3.1 compare?",
-    "answer": "Figure 5.3.1 displays ROC curves comparing two machine learning classifiers evaluated on identical test data: Logistic regression and k-NN with k=15 [S1].",
+    "answer": "Figure 5.3.1 compares two machine learning classifiers evaluated on identical test data using ROC curves [S1].",
     "sources": [
       {
         "section": "5.4 Choosing Hyperparameters",
@@ -307,7 +313,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 17.39,
+    "latency_s": 18.26,
     "passed": true,
     "notes": []
   },
@@ -327,7 +333,7 @@
     "model": "python",
     "retrieval_mode": "hybrid",
     "used_calculator": true,
-    "latency_s": 0.54,
+    "latency_s": 0.84,
     "passed": true,
     "notes": []
   },
@@ -347,7 +353,7 @@
     "model": "python",
     "retrieval_mode": "hybrid",
     "used_calculator": true,
-    "latency_s": 0.64,
+    "latency_s": 0.49,
     "passed": true,
     "notes": []
   },
@@ -367,7 +373,7 @@
     "model": "python",
     "retrieval_mode": "hybrid",
     "used_calculator": true,
-    "latency_s": 0.53,
+    "latency_s": 0.54,
     "passed": true,
     "notes": []
   },
@@ -380,7 +386,7 @@
     "model": "python",
     "retrieval_mode": "hybrid",
     "used_calculator": true,
-    "latency_s": 0.5,
+    "latency_s": 0.83,
     "passed": true,
     "notes": []
   },
@@ -393,7 +399,7 @@
     "model": "python",
     "retrieval_mode": "hybrid",
     "used_calculator": true,
-    "latency_s": 0.85,
+    "latency_s": 0.5,
     "passed": true,
     "notes": []
   },
@@ -406,7 +412,7 @@
     "model": "",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 1.17,
+    "latency_s": 0.54,
     "passed": true,
     "notes": []
   },
@@ -419,7 +425,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 21.23,
+    "latency_s": 23.85,
     "passed": true,
     "notes": []
   },
@@ -432,7 +438,7 @@
     "model": "",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 0.5,
+    "latency_s": 0.49,
     "passed": true,
     "notes": []
   },
@@ -445,7 +451,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 24.75,
+    "latency_s": 20.13,
     "passed": true,
     "notes": []
   },
@@ -458,7 +464,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 17.52,
+    "latency_s": 16.56,
     "passed": true,
     "notes": []
   },
@@ -478,7 +484,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 18.81,
+    "latency_s": 18.75,
     "passed": true,
     "notes": []
   },
@@ -486,7 +492,7 @@
     "id": "P2",
     "category": "false_premise",
     "question": "The book says decision trees require feature scaling. Is that right?",
-    "answer": "The book does not say decision trees require feature scaling; it says they do not need scaling [S3].",
+    "answer": "The book does not say decision trees require feature scaling; it states that decision trees do not need scaling [S3].",
     "sources": [
       {
         "section": "A.1 Algorithm Selection Guide",
@@ -498,7 +504,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 22.3,
+    "latency_s": 17.88,
     "passed": true,
     "notes": []
   }
