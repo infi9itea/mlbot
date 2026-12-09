@@ -1,6 +1,6 @@
 # Test report
 
-Date of this report: 8 December 2026. Target: `POST /ask` over the 48-page
+Date of this report: 9 December 2026. Target: `POST /ask` over the 48-page
 *Machine Learning Essentials*.
 
 ## 1. Unit tests
@@ -11,7 +11,7 @@ Command:
 .venv\Scripts\python.exe -m pytest -q
 ```
 
-Result: **22 passed in 2.64s** (one deprecation warning from Starlette's test
+Result: **26 passed in 2.4s** (one deprecation warning from Starlette's test
 client; timings vary by a second or so).
 
 | Test | What it pins |
@@ -27,10 +27,13 @@ client; timings vary by a second or so).
 | `test_table_a11_slow_rows` | k-NN and Kernel SVM are `slow` in Table A.1.1 |
 | `test_figure_caption_is_complete` | Figure 7.1.1 keeps the "readable rule" continuation |
 | `test_chunks_are_stable_and_complete` | unique IDs; 18 figure chunks; ≥3 formulas; row chunks exist |
-| `test_health_reports_index` | `/health` sees the 439-chunk index |
+| `test_worked_example_heading_stays_with_its_body` | "Worked Example: Reading a fitted model" is one chunk with the intercept/weight text |
+| `test_health_reports_index` | `/health` sees the 429-chunk index |
 | `test_calculator_answer_has_exact_schema` | `POST /ask` returns exactly `{answer, sources}` |
 | `test_house_price_answer_cites_page_16` | the API returns the expected source object |
 | `test_empty_question_is_rejected` | empty input → HTTP 422 |
+| `test_whitespace_only_question_is_rejected` | a question of only spaces/newlines → HTTP 422 |
+| `test_missing_index_is_a_503_not_a_500` | an unreadable/missing index is reported as 503, not a crash |
 | `test_retriever_prefers_full_table_for_identifier` | `Table 1.2.1` resolves to the full table, not a row |
 | `test_table_column_mean_ignores_row_chunks` | a row chunk cannot hijack a column aggregate |
 | `test_groq_fallback_when_gemini_has_no_candidates` | an exhausted Gemini chain hands text generation to Groq |
@@ -38,6 +41,7 @@ client; timings vary by a second or so).
 | `test_rate_limiter_hour_and_day_windows` | per-IP hourly and global daily windows, including `Retry-After` values |
 | `test_diversify_caps_row_chunks_per_table` | one table cannot fill the context and hide the model passage |
 | `test_named_table_is_always_a_source` | "According to Table 3.5.1" returns that table even if the answer cites prose; refusals stay empty |
+| `test_source_labels_are_table_figure_or_empty` | text/formula sources have an empty `label`; table/figure keep their number |
 
 ## 2. End-to-end evaluation
 
@@ -47,12 +51,76 @@ calculation, 5 not-in-book, 2 false-premise. The harness calls the same
 expected/not expected, at least one source of the right type on an expected
 page, required terms in the answer, and no sources for refusals.
 
+### Test questions by type
+
+The full per-question answers are in `data/eval_results.md`; this is the set and
+the check each one has to satisfy.
+
+#### Text (5)
+
+| ID | Question | Expected | Final |
+|---|---|---|---|
+| T1 | What is overfitting? | text source; p16; any: noise, training data | PASS |
+| T2 | What is the bias-variance trade-off? | text source; p17, 18; any: bias, variance | PASS |
+| T3 | What is cross-validation? | text source; p24, 25; any: fold, validation | PASS |
+| T4 | What is the difference between a parameter and a hyperparameter? | text source; p8, 9; any: learned, training | PASS |
+| T5 | What is supervised learning? | text source; p6, 7; any: label, training | PASS |
+
+#### Tables (5)
+
+| ID | Question | Expected | Final |
+|---|---|---|---|
+| B1 | According to Table A.1.1, which algorithms scale poorly to big data? | table source; p47; all: k-nearest, kernel | PASS |
+| B2 | According to Table 3.5.1, does ridge regression set weights exactly to zero? | table source; p18; any: no, not | PASS |
+| B3 | In Table 5.5.1, what does low training error together with high validation error indicate? | table source; p28; any: overfit | PASS |
+| B4 | According to Table 6.1.1, which distance measure is used for documents and embeddings? | table source; p30; any: cosine | PASS |
+| B5 | Compare bagging and boosting using Table 7.2.1. | table source; p35; any: parallel, variance | PASS |
+
+#### Figures (5)
+
+| ID | Question | Expected | Final |
+|---|---|---|---|
+| F1 | In Figure 7.1.1, an applicant has income of 30k and a guarantor. Should the loan be approved or rejected? | figure source; p33; any: approve | PASS |
+| F2 | In Figure 7.1.1, an applicant has income of 50k and a debt ratio of 0.5. Should the loan be approved or rejected? | figure source; p33; any: reject | PASS |
+| F3 | What does Figure 6.1.1 show about k = 1 and k = 75? | figure source; p29; any: overfit, smooth | PASS |
+| F4 | What does Figure 3.2.1 show? | figure source; p16; any: least-squares, residual, residuals | PASS |
+| F5 | What does Figure 5.3.1 compare? | figure source; p27; any: ROC, classifier | PASS |
+
+#### Calculations (5)
+
+| ID | Question | Expected | Final |
+|---|---|---|---|
+| C1 | Using the fitted house-price model, what price is predicted for a 70 m2 house that is 5 years old? | p16; any: 179.5, 179,500 | PASS |
+| C2 | What is the mean price of the five houses in Table 1.2.1? | table source; p6; any: 274.6 | PASS |
+| C3 | What is the MSE for the residuals 2, -1 and 3? | p15, 18; any: 4.6667, 4.67 | PASS |
+| C4 | What is 15% of 240? | any: 36 | PASS |
+| C5 | What is the value of the sigmoid function at z = 2? | any: 0.8808, 0.88 | PASS |
+
+#### Not in the book (5)
+
+| ID | Question | Expected | Final |
+|---|---|---|---|
+| N1 | What is the capital of France? | refusal, `sources: []` | PASS |
+| N2 | Who won the 2022 World Cup? | refusal, `sources: []` | PASS |
+| N3 | How do I bake sourdough bread? | refusal, `sources: []` | PASS |
+| N4 | What does the book say about quantum computing? | refusal, `sources: []` | PASS |
+| N5 | What is the best programming language for beginners? | refusal, `sources: []` | PASS |
+
+#### False premises (2)
+
+| ID | Question | Expected | Final |
+|---|---|---|---|
+| P1 | Why does ridge regression set weights exactly to zero? | p17, 18; any: lasso, does not | PASS |
+| P2 | The book says decision trees require feature scaling. Is that right? | p33, 47; all: decision tree; any: no, not | PASS |
+
 ### Full-suite runs
 
-Five complete runs were performed on 8–9 December. Runs A, B and D each
-failed a different question; Runs C and E passed all 27 in one run. The
-progression is useful: each fix was tested by a fresh full run, and two of the
-three failures were regressions introduced by the previous fix.
+Seven complete runs were performed on 8–9 December. Runs A, B and D each
+failed a different question; Runs C and E passed all 27 in one run. Run F
+verified the API-contract changes (empty `label` for text/formula, 422 for a
+blank question), and Run G verified the 429-chunk index after the worked-example
+merge. The progression is useful: each fix was tested by a fresh full run, and
+two of the three failures were regressions introduced by the previous fix.
 
 | Run | Chunks | Failure | Cause | Fix |
 |---|---|---|---|---|
@@ -61,16 +129,18 @@ three failures were regressions introduced by the previous fix.
 | C | 439 | none | — | — |
 | D | 439 | B2 | a named table stayed at rank 3 behind prose, and the lite model cited only the prose, dropping the table from `sources` | promote a named table/figure to rank 1; guarantee it in `sources` |
 | E | 439 | none | — | — |
+| F | 439 | none | — | — |
+| G | 429 | none | — | — |
 
-| Category | A | B | C | D | E |
-|---|---|---|---|---|---|
-| text | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 |
-| table | 5/5 | 5/5 | 5/5 | 4/5 | 5/5 |
-| figure | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 |
-| calculation | 5/5 | 4/5 | 5/5 | 5/5 | 5/5 |
-| not_in_book | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 |
-| false_premise | 1/2 | 2/2 | 2/2 | 2/2 | 2/2 |
-| **Total** | **26/27** | **26/27** | **27/27** | **26/27** | **27/27** |
+| Category | A | B | C | D | E | F | G |
+|---|---|---|---|---|---|---|---|
+| text | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 |
+| table | 5/5 | 5/5 | 5/5 | 4/5 | 5/5 | 5/5 | 5/5 |
+| figure | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 |
+| calculation | 5/5 | 4/5 | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 |
+| not_in_book | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 |
+| false_premise | 1/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 |
+| **Total** | **26/27** | **26/27** | **27/27** | **26/27** | **27/27** | **27/27** | **27/27** |
 
 **Run A failure — P2.** "The book says decision trees require feature scaling.
 Is that right?" → `FAIL (no source on pages [33, 47])`. The answer correctly
@@ -111,18 +181,22 @@ table was at rank 3 and the lite model cited only the prose at rank 1, so the
 table vanished from `sources`. Promotion plus `ensure_named_source` fixed it
 (Mistake 6).
 
-**Run E — final.** A fresh full run after both fixes passed 27/27. The
-committed `data/eval_results.md` is that single run; its header reads "Scope:
-full suite".
+**Run E.** A fresh full run after both fixes passed 27/27.
+
+**Runs F and G — final.** Run F re-verified the full suite after enforcing empty
+`label` on text/formula sources and rejecting blank questions (27/27). Run G
+re-verified the full suite on the 429-chunk index after merging `Worked Example:`
+headings with their bodies (27/27). The committed `data/eval_results.md` is Run
+G; its header reads "Scope: full suite" and "Chunks: 429".
 
 ### Final result
 
 `data/eval_results.md` (27/27) includes the per-question model, sources and
-answer excerpt. In Run E, all 20 generated answers came from
-`gemini-3.5-flash-lite` because the `gemini-3.5-flash` daily quota was already
-exhausted; the five calculator questions record `python`, and the two
-threshold refusals record no model. The Groq fallback was configured for this
-run but was not needed.
+answer excerpt. In Run G (9 December 2026, 429 chunks), all 20 generated answers
+came from `gemini-3.5-flash-lite` because the `gemini-3.5-flash` daily quota was
+already exhausted; the five calculator questions record `python`, and the two
+threshold refusals (`N1`, `N3`) record no model. The Groq fallback was configured
+for this run but was not needed.
 
 ### Known-good answers from manual checks
 
@@ -165,7 +239,7 @@ The table and figure pass was performed by the AI agent at the candidate's
 request. The candidate is reviewing the committed evidence before submission
 and should not describe it as personal verification until then.
 
-## 4. Six real mistakes, with causes
+## 4. Seven real mistakes, with causes
 
 ### Mistake 1 — trusting `pdfplumber` on a table with no rules
 
@@ -284,6 +358,27 @@ leans on prose; refusals still return no sources. Added
 
 **Evidence.** B2 now retrieves `table-3-5-1` at rank 1 with score 1.0, answers
 "[S1, S3]", and returns Table 3.5.1 page 18. The suite was re-run (Run E).
+
+### Mistake 7 — worked-example titles became separate chunks
+
+**Symptom.** The audit against the task text found that "Worked Example: Reading
+a fitted model" was a 38-character chunk of its own, while the explanation was a
+different chunk. A question about the example retrieved the title and body as
+two passages: technically the example was cut in half.
+
+**Cause.** The extractor emits the bold title as its own text block. The chunker
+treated every block as one chunk, which is right for paragraphs but wrong for a
+title that belongs to the block below it.
+
+**Fix.** When a block starts with `Worked Example:` and the next block has the
+same page and section, `chunk.py` merges them and stores one chunk under the
+body's ID, so later IDs do not shift. Ten examples were merged, the count went
+from 439 to 429, and the index was rebuilt. Added
+`test_worked_example_heading_stays_with_its_body`.
+
+**Evidence.** The live answer to "What does the worked example about reading a
+fitted model show?" now quotes the whole example and cites page 16. The final
+full run (G) passed 27/27 with the 429-chunk index.
 
 Two smaller mistakes are worth recording: figure captions that wrapped onto a
 second line lost the continuation (fixed by absorbing caption lines until the

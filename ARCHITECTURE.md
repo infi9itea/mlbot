@@ -19,7 +19,7 @@ PDF
 extract.py ──► data/extracted.json   headings, paragraphs, 15 tables, 18 figures
  │
  ▼
-chunk.py ────► data/chunks.json      439 atomic / row-level chunks
+chunk.py ────► data/chunks.json      429 atomic / row-level chunks
  │
  ▼
 build_index.py ─► data/index/        Gemini embeddings + FAISS + BM25
@@ -45,8 +45,8 @@ PyMuPDF (`page.get_text("words")`) returns every word with a bounding box.
 layout heuristics.
 
 **Headings** are detected from font size and numbering patterns (`3.2 Fitting
-by Least Squares`, `A.1 Algorithm Cheat Sheet`). Pages 1–5 are front matter and
-are skipped for heading detection.
+by Least Squares`, `A.1 Algorithm Selection Guide`). Pages 1–5 are front matter
+and are skipped for heading detection.
 
 **Paragraphs** are grouped by block, joined across line breaks, and split at
 headings. A running header (`Machine Learning Essentials`) and page numbers are
@@ -80,10 +80,17 @@ relationship, because those are what questions ask about.
 
 ## 2. Chunking
 
-`chunk.py` is deterministic and versioned (`CHUNK_VERSION = 4`). A text chunk is
-a heading plus the paragraphs under it, capped at roughly 1,200 characters with
-one sentence of overlap. It stores `section`, `page`, `type`, `label` and two
-texts:
+`chunk.py` is deterministic and versioned (`CHUNK_VERSION = 5`). It does not use
+a fixed token window. Each extracted block (a paragraph, definition or worked
+example) becomes one chunk; the longest text chunk is about 500 characters. That
+suits this book: its paragraphs are already short, self-contained units with
+clear heading boundaries. 500 characters is small enough to retrieve precisely
+and large enough to answer from, while the stored section and page supply the
+context. A fixed window would cut sentences, definitions and examples for no
+gain. A "Worked Example:" title is merged with the paragraph that follows it,
+because a worked example is one unit.
+
+Each chunk stores `section`, `page`, `type`, `label` and two texts:
 
 - `text` is what the model reads;
 - `embed_text` adds the section and label for the embedding.
@@ -98,7 +105,7 @@ that answers it. Full-table chunks are kept for comparison questions.
 Figure chunks use the caption plus the vision description. Formula chunks keep
 the formula and its surrounding explanation.
 
-Current counts: **439 chunks** — 332 text, 86 table (15 full + 71 rows), 18
+Current counts: **429 chunks** — 322 text, 86 table (15 full + 71 rows), 18
 figure, 3 formula.
 
 ## 3. Retrieval
@@ -217,8 +224,12 @@ after each batch, so an interrupted build resumes.
 
 `app/main.py` defines Pydantic models that enforce the required contract:
 `page` is an integer 1–48, `type` is one of the four literals, `question` is
-1–800 characters. `run_in_threadpool` keeps the event loop free during the
-synchronous Gemini call. `GeminiError` becomes HTTP 503 with a readable detail.
+1–800 characters, and a whitespace-only question is rejected with HTTP 422.
+`label` follows the task exactly: the table/figure number for those two types,
+and an empty string for text and formula sources. `run_in_threadpool` keeps the
+event loop free during the synchronous Gemini call. `GeminiError` becomes HTTP
+503 with a readable detail, and a missing or unreadable index raises `OSError`,
+which is also returned as 503 instead of a stack trace.
 
 The demo page (`web/index.html`) is served from `/` and calls `/ask` with the
 same JSON; it is not a second implementation.

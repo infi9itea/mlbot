@@ -53,7 +53,22 @@ The book itself is the only external content in the repository.
 
 I am not claiming that I typed the implementation or that I have already
 checked every cell. The honest split is: the agent drafted the code and ran the
-experiments; I set the direction and own the final verification.
+experiments; I set the direction and own the final verification. At the time of
+writing I have not rewritten implementation code myself; I am walking through
+each module with `CODE_TOUR.md` and will change anything I cannot explain or
+defend.
+
+## An AI idea I did not accept
+
+The agent's first table extractor used `pdfplumber.find_tables()`, on the
+assumption that the book's tables were drawn with rules. I did not accept that
+approach once the first preview was rendered: it found none of the 15 real
+tables and invented tables inside ordinary paragraphs. The book separates
+columns with spacing, not lines, so an automatic "table detector" was guessing.
+We replaced it with deterministic reconstruction from PyMuPDF word coordinates
+(`app/rag/extract.py`) and checked the result against rendered pages. The
+rejected approach is also recorded as Mistake 1, because the failure was real,
+not hypothetical.
 
 ## Prompts that matter
 
@@ -108,6 +123,12 @@ These are real failures from the build, not hypotheticals. More detail is in
 8. **Embedding quota bursts.** The first index build sent all chunks at once and
    hit the 100-texts/minute limit. Batching 30 with a 20-second pause and
    partial saves made the build resumable.
+9. **A worked-example title was a chunk of its own.** The extractor emits the
+   bold "Worked Example:" line as a separate block, and the chunker turned it
+   into a 40-character chunk while the explanation became another. That cut a
+   worked example in half. The audit against the task text caught it; the
+   chunker now merges the title with the following paragraph. Ten examples were
+   merged (439 → 429 chunks) and the index was rebuilt.
 
 ## What the AI did *not* do
 

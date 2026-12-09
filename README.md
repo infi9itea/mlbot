@@ -21,7 +21,7 @@ Built for the NidusLab AI Software Engineer Intern task.
   "answer": "k-Nearest Neighbours and Kernel SVM both scale slowly to big data [S1].",
   "sources": [
     {
-      "section": "A.1 Algorithm Cheat Sheet",
+      "section": "A.1 Algorithm Selection Guide",
       "page": 47,
       "type": "table",
       "label": "Table A.1.1"
@@ -32,6 +32,8 @@ Built for the NidusLab AI Software Engineer Intern task.
 
 - `page` is the PDF page, 1–48.
 - `type` is one of `text`, `table`, `figure`, `formula`.
+- `label` is the table/figure number, and an empty string for `text` and
+  `formula` sources.
 - `sources` is `[]` for refusals and for arithmetic that needs no passage.
 - `GET /health` reports whether the index is loaded; `GET /` serves a demo page.
 
@@ -54,7 +56,7 @@ On macOS/Linux use `source .venv/bin/activate` and `python -m uvicorn ...`.
 Open <http://127.0.0.1:8000/> for the demo page.
 
 The retrieval index is committed, so the first request works without rebuilding
-anything. If `data/index/` is missing, rebuild it (about 439 embedding calls):
+anything. If `data/index/` is missing, rebuild it (about 429 embedding calls):
 
 ```powershell
 .venv\Scripts\python.exe -m app.rag.chunk
@@ -76,11 +78,11 @@ container reads `$PORT`, so the same image works on Render or Cloud Run.
 
 ## Shared demo deployment (optional)
 
-The repository is public, so the free Render plan can build it directly. The
-service is not open: when `DEMO_PASSWORD` is set, every page and endpoint except
-`/health` requires HTTP Basic auth (any username, the shared password). The URL
-is unlisted and is only as private as the password, so send both only to the
-reviewers.
+The repository is public in the submitted state, so the free Render plan can
+build it directly. The service is not open: when `DEMO_PASSWORD` is set, every
+page and endpoint except `/health` requires HTTP Basic auth (any username, the
+shared password). The URL is unlisted and is only as private as the password,
+so send both only to the reviewers.
 
 1. Create a free Render account and choose **New → Blueprint**.
 2. Select this repository; Render reads `render.yaml`.
@@ -103,7 +105,7 @@ Local runs leave `DEMO_PASSWORD` empty and stay open on `127.0.0.1`.
 .venv\Scripts\python.exe -m pytest -q
 ```
 
-22 unit tests cover the calculator, table reconstruction, chunk integrity,
+26 unit tests cover the calculator, table reconstruction, chunk integrity,
 the API contract, table/row resolution and the known-good numbers. The 27-question end-to-end suite is in
 `data/questions.json` and is run with:
 
@@ -119,9 +121,11 @@ See [TEST_REPORT.md](TEST_REPORT.md) for the full results.
    from baselines and x-positions because this book draws no rules; figures are
    cropped and described once by Gemini vision, and those descriptions are
    committed.
-2. **Chunking** — text is split at headings; tables, figures and formulas are
-   atomic. Every table row also becomes a small chunk with the header attached,
-   so a question about one row is not diluted by the whole table.
+2. **Chunking** — text is split at headings, one paragraph-sized block per
+   chunk (about 500 characters). Tables, figures and formulas are atomic; a
+   worked-example title stays with its body. Every table row also becomes a
+   small chunk with the header attached, so a question about one row is not
+   diluted by the whole table.
 3. **Retrieval** — Gemini embeddings + FAISS (cosine) and BM25 are fused with
    reciprocal rank fusion. An explicit `Table 3.5.1` / `Figure 7.1.1` mention
    gets a direct boost. If the embedding call fails, retrieval degrades to BM25.
@@ -158,13 +162,13 @@ data/
   figures/           rendered crops (committed)
   figures.json       vision descriptions (committed)
   verification/      rendered source pages used for the manual table checks
-  chunks.json        439 chunks
+  chunks.json        429 chunks
   index/             prebuilt FAISS + BM25 index
   questions.json     27-question evaluation set
 scripts/
   evaluate.py        end-to-end evaluation
 web/index.html       demo page
-tests/               22 unit tests
+tests/               26 unit tests
 Dockerfile           reads $PORT; used by Render or Cloud Run
 render.yaml          free Render blueprint with secrets and limits
 ```
@@ -178,7 +182,7 @@ table and guaranteeing it in `sources` fixed B2. Runs C and E passed 27/27, and
 Run E — with no carried-over answers — is the committed
 `data/eval_results.md`. The suite covers 5 text, 5 table, 5 figure, 5
 calculation, 5 not-in-book and 2 false-premise questions. Details, including the
-six mistakes made while building this, are in [TEST_REPORT.md](TEST_REPORT.md).
+seven mistakes made while building this, are in [TEST_REPORT.md](TEST_REPORT.md).
 
 ## Limitations
 
