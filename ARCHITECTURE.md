@@ -117,14 +117,25 @@ score(d) = 1 / (60 + rank_dense(d) + 1) + 1 / (60 + rank_sparse(d) + 1)
 ```
 
 RRF only needs ranks, so a chunk that both retrievers like wins without
-tuning weights. The fused list is cut to 6.
+tuning weights. The fused list is cut to 6, with at most two row chunks per
+table.
 
 An explicit identifier is a strong signal that rank fusion can miss: a prose
 paragraph may mention "Figure 3.2.1" more often than the figure chunk itself.
 A regex finds `Table X` / `Figure X` (including `A.1.1`) and, if that label
-exists, inserts it at rank 1. For a named table the canonical whole-table chunk
-wins over its row chunks; otherwise "mean price in Table 1.2.1" would resolve
-to a single row.
+exists, promotes it to rank 1, removing any lower duplicate. Promotion matters:
+if the chunk is already in the fused list, merely leaving it at rank 3 lets the
+model cite the prose at rank 1 instead. For a named table the canonical
+whole-table chunk wins over its row chunks; otherwise "mean price in Table
+1.2.1" would resolve to a single row. As a final guard, `ensure_named_source`
+adds the named table/figure to `sources` when the model cites only prose; a
+refusal never gains sources.
+
+`diversify` also caps row chunks at two per table. Five rows of Table 1.2.1
+once filled ranks 2–6 for "House-price model: 70 m², 5 years old. Price?",
+hiding the §3.2 passage that defines the weights; the calculator then had
+nothing to compute and the model refused. The full table is a separate chunk,
+so the cap loses no facts.
 
 If the embedding request fails (quota, network), `_dense` returns nothing and
 retrieval degrades to BM25; `/health` still works and the response is still

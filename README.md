@@ -103,7 +103,7 @@ Local runs leave `DEMO_PASSWORD` empty and stay open on `127.0.0.1`.
 .venv\Scripts\python.exe -m pytest -q
 ```
 
-20 unit tests cover the calculator, table reconstruction, chunk integrity,
+22 unit tests cover the calculator, table reconstruction, chunk integrity,
 the API contract, table/row resolution and the known-good numbers. The 27-question end-to-end suite is in
 `data/questions.json` and is run with:
 
@@ -164,21 +164,21 @@ data/
 scripts/
   evaluate.py        end-to-end evaluation
 web/index.html       demo page
-tests/               20 unit tests
+tests/               22 unit tests
 Dockerfile           reads $PORT; used by Render or Cloud Run
 render.yaml          free Render blueprint with secrets and limits
 ```
 
 ## Evaluation
 
-The 27-question suite has been run end-to-end three times. The first two full
-runs passed 26/27, with a different single retrieval failure each (P2, then C2).
-Row-level table chunks fixed P2; preferring the whole table when a question
-names one fixed C2. The final full run passed 27/27 with no carried-over
-answers, and that run is the committed `data/eval_results.md`. The suite covers
-5 text, 5 table, 5 figure, 5 calculation, 5 not-in-book and 2 false-premise
-questions. Details, including the four mistakes made while building this, are
-in [TEST_REPORT.md](TEST_REPORT.md).
+The 27-question suite has been run end-to-end five times. Runs A, B and D each
+failed one question: P2, then C2, then B2. Row-level table chunks fixed P2;
+preferring the whole table when a question names one fixed C2; promoting a named
+table and guaranteeing it in `sources` fixed B2. Runs C and E passed 27/27, and
+Run E — with no carried-over answers — is the committed
+`data/eval_results.md`. The suite covers 5 text, 5 table, 5 figure, 5
+calculation, 5 not-in-book and 2 false-premise questions. Details, including the
+six mistakes made while building this, are in [TEST_REPORT.md](TEST_REPORT.md).
 
 ## Limitations
 

@@ -91,10 +91,21 @@ These are real failures from the build, not hypotheticals. More detail is in
    label, so the table-identifier boost started returning a single row. C2
    ("mean price in Table 1.2.1") fell through to the LLM. `by_label` now prefers
    the canonical full table and the calculator ignores row chunks.
-5. **Caption truncation.** Figure captions that wrapped onto a second line lost
+5. **The demo's own house-price prompt failed.** Five row chunks of Table 1.2.1
+   filled the top six results and pushed the §3.2 passage that defines the
+   weights to rank 7, so the calculator had nothing to use. The suite passed
+   because its C1 wording ranks §3.2 higher. `diversify` now caps row chunks at
+   two per table; both demo wordings return $179,500 from Python.
+6. **A named table was in context but missing from `sources`.** B2 failed one
+   full run even though Table 3.5.1 was at rank 3: the lite model cited the
+   prose at rank 1, and the identifier boost only inserted a named table when
+   it was absent. The boost now promotes the named chunk to rank 1, and
+   `ensure_named_source` guarantees it in `sources` unless the answer is a
+   refusal.
+7. **Caption truncation.** Figure captions that wrapped onto a second line lost
    their continuation. The caption collector now absorbs the following lines
    until the body text font returns.
-6. **Embedding quota bursts.** The first index build sent all chunks at once and
+8. **Embedding quota bursts.** The first index build sent all chunks at once and
    hit the 100-texts/minute limit. Batching 30 with a 20-second pause and
    partial saves made the build resumable.
 
