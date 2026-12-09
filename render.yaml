@@ -1,0 +1,19 @@
+# Render blueprint. Connect the repo, then fill the three secrets in the
+# dashboard (they are deliberately not stored here).
+services:
+  - type: web
+    name: mlbot
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: DEMO_PASSWORD
+        sync: false
+      - key: RATE_LIMIT_PER_HOUR
+        value: "30"
+      - key: RATE_LIMIT_PER_DAY
+        value: "300"

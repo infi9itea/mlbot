@@ -71,7 +71,31 @@ docker run --rm -p 8000:8000 --env-file .env mlbot
 ```
 
 The Dockerfile is a standard `python:3.12-slim` build, but Docker was not
-installed on the build machine, so the image itself was not exercised.
+installed on the build machine, so the image itself was not exercised. The
+container reads `$PORT`, so the same image works on Render or Cloud Run.
+
+## Shared demo deployment (optional)
+
+The repository is public, so the free Render plan can build it directly. The
+service is not open: when `DEMO_PASSWORD` is set, every page and endpoint except
+`/health` requires HTTP Basic auth (any username, the shared password). The URL
+is unlisted and is only as private as the password, so send both only to the
+reviewers.
+
+1. Create a free Render account and choose **New → Blueprint**.
+2. Select this repository; Render reads `render.yaml`.
+3. Enter `GEMINI_API_KEY`, optionally `GROQ_API_KEY`, and a `DEMO_PASSWORD`.
+4. Deploy. Open the `onrender.com` URL; the browser asks for a username and
+   password. Use any username and the password you set.
+
+The blueprint limits `/ask` to 30 requests per IP per hour and 300 per day
+across the process. The free instance sleeps after inactivity, so the first
+request can take 30–60 seconds. If the Gemini quota is exhausted, text answers
+continue through Groq and retrieval falls back to BM25. The password gate is
+basic auth over the host's HTTPS; it is enough for a review link, not for
+production.
+
+Local runs leave `DEMO_PASSWORD` empty and stay open on `127.0.0.1`.
 
 ## Tests
 
@@ -79,7 +103,7 @@ installed on the build machine, so the image itself was not exercised.
 .venv\Scripts\python.exe -m pytest -q
 ```
 
-18 unit tests cover the calculator, table reconstruction, chunk integrity,
+20 unit tests cover the calculator, table reconstruction, chunk integrity,
 the API contract, table/row resolution and the known-good numbers. The 27-question end-to-end suite is in
 `data/questions.json` and is run with:
 
@@ -116,10 +140,11 @@ More detail in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ```
 app/
-  main.py            FastAPI: /ask, /health, demo page
+  main.py            FastAPI: /ask, /health, demo page, optional password gate
   config.py          settings from .env
   gemini.py          retries, model fallback, vision, embeddings
   groq.py            text-only fallback when Gemini quota is exhausted
+  limits.py          in-memory rate limits for a shared demo
   rag/
     extract.py       PDF -> headings, paragraphs, tables, figure captions
     chunk.py         -> data/chunks.json
@@ -139,7 +164,9 @@ data/
 scripts/
   evaluate.py        end-to-end evaluation
 web/index.html       demo page
-tests/               18 unit tests
+tests/               20 unit tests
+Dockerfile           reads $PORT; used by Render or Cloud Run
+render.yaml          free Render blueprint with secrets and limits
 ```
 
 ## Evaluation

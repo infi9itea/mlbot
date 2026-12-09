@@ -212,6 +212,17 @@ synchronous Gemini call. `GeminiError` becomes HTTP 503 with a readable detail.
 The demo page (`web/index.html`) is served from `/` and calls `/ask` with the
 same JSON; it is not a second implementation.
 
+## Shared demo protection
+
+`DEMO_PASSWORD` is optional and empty locally. When set, an HTTP middleware in
+`app/main.py` requires Basic auth (any username, that password) on every route
+except `/health`, so a host health check still works. `app/limits.py` adds a
+process-local sliding window: 30 `/ask` calls per IP per hour and 300 per day
+by default in `render.yaml`. The daily cap is the backstop if the link leaks.
+Neither feature is a substitute for real access control; they protect a review
+link and the API quota, not sensitive data. The Docker image reads `$PORT`, so
+the same build runs under Render, Cloud Run or local Compose.
+
 ## Trade-offs
 
 | Decision | Why | Cost |

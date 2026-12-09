@@ -105,7 +105,7 @@ These are real failures from the build, not hypotheticals. More detail is in
   am re-checking the set before submission.
 - It did not verify the figure descriptions against the images; that is a human
   task, listed in `TASKS_FOR_YOU.md`.
-- It did not make the repository private, rotate the API keys or record the
+- It did not change the repository visibility, rotate the API keys or record the
   video.
 
 ## Disclosure statement

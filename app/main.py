@@ -2,17 +2,20 @@
 
 from __future__ import annotations
 
+import base64
 import json
+import secrets
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 
 from app.config import ROOT, settings
 from app.gemini import GeminiError
+from app.limits import RateLimiter
 from app.rag.answer import answer
 
 app = FastAPI(
@@ -27,6 +30,58 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+limiter = RateLimiter()
+
+
+def _client_ip(request: Request) -> str:
+    forwarded = request.headers.get("x-forwarded-for", "")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    return request.client.host if request.client else "unknown"
+
+
+def _basic_password_ok(header: str, password: str) -> bool:
+    if not header.lower().startswith("basic "):
+        return False
+    try:
+        decoded = base64.b64decode(header.split(" ", 1)[1]).decode("utf-8")
+    except (ValueError, UnicodeDecodeError):
+        return False
+    _, _, supplied = decoded.partition(":")
+    return secrets.compare_digest(supplied, password)
+
+
+@app.middleware("http")
+async def protect_shared_demo(request: Request, call_next):
+    # Health checks must stay open for the host, and CORS preflights carry no
+    # credentials by design.
+    if request.url.path == "/health" or request.method == "OPTIONS":
+        return await call_next(request)
+
+    if settings.demo_password and not _basic_password_ok(
+        request.headers.get("authorization", ""), settings.demo_password
+    ):
+        return JSONResponse(
+            {"detail": "Authentication required"},
+            status_code=401,
+            headers={"WWW-Authenticate": 'Basic realm="mlbot"'},
+        )
+
+    if request.url.path == "/ask" and request.method == "POST":
+        allowed, retry_after = limiter.allow(
+            _client_ip(request),
+            settings.rate_limit_per_hour,
+            settings.rate_limit_per_day,
+        )
+        if not allowed:
+            return JSONResponse(
+                {"detail": "Rate limit reached. Try again later."},
+                status_code=429,
+                headers={"Retry-After": str(retry_after)},
+            )
+
+    return await call_next(request)
 
 
 class AskRequest(BaseModel):

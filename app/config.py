@@ -27,6 +27,13 @@ class Settings(BaseSettings):
     # Optional text-only fallback when every Gemini model is out of quota.
     groq_api_key: str = ""
     groq_model: str = "openai/gpt-oss-120b"
+
+    # Optional protection for a shared demo deployment. Empty means open,
+    # which is what local use wants. On a public host, set DEMO_PASSWORD and
+    # share the URL plus that password only with the reviewers.
+    demo_password: str = ""
+    rate_limit_per_hour: int = 0
+    rate_limit_per_day: int = 0
     # Gemini 3 models think by default; the thoughts are billed as output and
     # can silently truncate short answers. 0 disables them.
     thinking_budget: int = 0

@@ -11,7 +11,7 @@ Command:
 .venv\Scripts\python.exe -m pytest -q
 ```
 
-Result: **18 passed in 2.29s** (one deprecation warning from Starlette's test
+Result: **20 passed in 1.96s** (one deprecation warning from Starlette's test
 client).
 
 | Test | What it pins |
@@ -34,6 +34,8 @@ client).
 | `test_retriever_prefers_full_table_for_identifier` | `Table 1.2.1` resolves to the full table, not a row |
 | `test_table_column_mean_ignores_row_chunks` | a row chunk cannot hijack a column aggregate |
 | `test_groq_fallback_when_gemini_has_no_candidates` | an exhausted Gemini chain hands text generation to Groq |
+| `test_demo_password_protects_ui_and_api` | the shared-demo gate rejects a missing/wrong password and leaves `/health` open |
+| `test_rate_limiter_hour_and_day_windows` | per-IP hourly and global daily windows, including `Retry-After` values |
 
 ## 2. End-to-end evaluation
 

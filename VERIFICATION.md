@@ -111,5 +111,5 @@ page_47.png  4564618E8BF5D48633E946D53D7D4D779791C7B97C5EC3CB9E745AEDD7C58357
 ## Still needs a human
 
 - Listen to the demo narration and confirm it describes what is on screen.
-- Confirm the repository sharing settings in GitHub (private + NidusLab).
+- Confirm the repository is public, as NidusLab requested.
 - Rotate the Gemini and Groq keys used during the build.

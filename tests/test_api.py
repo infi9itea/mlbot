@@ -49,6 +49,38 @@ def test_empty_question_is_rejected():
     assert response.status_code == 422
 
 
+def test_demo_password_protects_ui_and_api(monkeypatch):
+    import base64
+
+    from app.config import settings
+
+    monkeypatch.setattr(settings, "demo_password", "letmein")
+
+    assert client.get("/").status_code == 401
+    assert client.get("/health").status_code == 200
+
+    good = base64.b64encode(b"reviewer:letmein").decode()
+    assert client.get("/", headers={"Authorization": f"Basic {good}"}).status_code == 200
+
+    bad = base64.b64encode(b"reviewer:wrong").decode()
+    assert client.get("/", headers={"Authorization": f"Basic {bad}"}).status_code == 401
+
+
+def test_rate_limiter_hour_and_day_windows():
+    from app.limits import RateLimiter
+
+    limiter = RateLimiter()
+    assert limiter.allow("a", per_hour=1, per_day=2, now=100.0) == (True, 0)
+
+    allowed, retry = limiter.allow("a", per_hour=1, per_day=2, now=101.0)
+    assert not allowed and retry == 3600
+
+    assert limiter.allow("b", per_hour=1, per_day=2, now=102.0) == (True, 0)
+
+    allowed, retry = limiter.allow("c", per_hour=1, per_day=2, now=103.0)
+    assert not allowed and retry == 86398
+
+
 def test_groq_fallback_when_gemini_has_no_candidates(monkeypatch):
     import app.gemini as gemini
     import app.groq as groq
