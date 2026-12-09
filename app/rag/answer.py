@@ -94,6 +94,36 @@ def is_refusal(text: str) -> bool:
     return cleaned.rstrip(".") == REFUSAL.rstrip(".")
 
 
+IDENTIFIER_RE = re.compile(
+    r"\b(table|figure)\s+((?:[A-Za-z]\.)?\d+(?:\.\d+)+)", re.I
+)
+
+
+def ensure_named_source(
+    question: str, text: str, sources: list[dict], hits: list[Retrieved]
+) -> list[dict]:
+    """An explicitly named table or figure is always returned as a source.
+
+    The model usually cites it, but citation choice varies by model. When the
+    user says "According to Table 3.5.1", that table belongs in `sources` even
+    if the answer also leans on the surrounding prose.
+    """
+
+    match = IDENTIFIER_RE.search(question)
+    if not match or is_refusal(text):
+        return sources
+    wanted = f"{match.group(1).title()} {match.group(2)}".lower()
+    named = next(
+        (hit.chunk for hit in hits if hit.chunk["label"].lower() == wanted), None
+    )
+    if named is None:
+        return sources
+    marker = source_dict(named)
+    if marker not in sources:
+        sources.insert(0, marker)
+    return sources
+
+
 def answer(question: str, k: int = 6) -> AnswerResult:
     question = question.strip()
     retriever = get_retriever()
@@ -130,9 +160,11 @@ def answer(question: str, k: int = 6) -> AnswerResult:
 
     if is_refusal(text):
         return AnswerResult(answer=REFUSAL, retrieval_mode=retriever.last_mode, model=model)
+    sources = cited_sources(text, mapping, hits)
+    sources = ensure_named_source(question, text, sources, hits)
     return AnswerResult(
         answer=text,
-        sources=cited_sources(text, mapping, hits),
+        sources=sources,
         retrieval_mode=retriever.last_mode,
         model=model,
     )

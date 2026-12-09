@@ -6,9 +6,10 @@ from pathlib import Path
 import pytest
 
 from app.config import settings
+from app.rag.answer import REFUSAL, ensure_named_source
 from app.rag.calc import calculate, evaluate
 from app.rag.chunk import build_chunks
-from app.rag.retrieve import get_retriever, is_row_chunk
+from app.rag.retrieve import Retrieved, diversify, get_retriever, is_row_chunk
 
 
 def test_house_model_70m2_5years():
@@ -139,3 +140,64 @@ def test_table_column_mean_ignores_row_chunks():
     assert result is not None
     assert abs(result.value - 274.6) < 1e-9
     assert result.chunk is not None and result.chunk["id"] == "table-1-2-1"
+
+
+def test_diversify_caps_row_chunks_per_table():
+    rows = [
+        {
+            "id": f"table-1-2-1-r{number:02d}",
+            "label": "Table 1.2.1",
+            "type": "table",
+        }
+        for number in range(1, 6)
+    ]
+    model = {"id": "text-p016-89", "label": "3.2", "type": "text"}
+    fused = [
+        Retrieved(chunk=chunk, score=1.0, cosine=0.0, bm25=0.0) for chunk in rows
+    ]
+    fused.append(Retrieved(chunk=model, score=0.5, cosine=0.0, bm25=0.0))
+
+    results = diversify(fused, k=6)
+
+    kept_rows = [item for item in results if is_row_chunk(item.chunk)]
+    assert len(kept_rows) == 2
+    assert results[-1].chunk["id"] == "text-p016-89"
+
+
+def test_named_table_is_always_a_source():
+    prose = {
+        "id": "text-p017-100",
+        "section": "3.5 Regularisation",
+        "page": 17,
+        "type": "text",
+        "label": "3.5 Regularisation",
+    }
+    table = {
+        "id": "table-3-5-1",
+        "section": "3.5 Regularisation",
+        "page": 18,
+        "type": "table",
+        "label": "Table 3.5.1",
+    }
+    hits = [
+        Retrieved(chunk=prose, score=1.0, cosine=0.0, bm25=0.0),
+        Retrieved(chunk=table, score=0.9, cosine=0.0, bm25=0.0),
+    ]
+    answer_text = "No, ridge regression does not set weights exactly to zero [S1]."
+
+    sources = ensure_named_source(
+        "According to Table 3.5.1, does ridge regression set weights exactly to zero?",
+        answer_text,
+        [dict(prose)],
+        hits,
+    )
+    assert sources[0]["label"] == "Table 3.5.1"
+    assert sources[0]["type"] == "table"
+
+    refusal_sources = ensure_named_source(
+        "According to Table 3.5.1, does ridge regression set weights exactly to zero?",
+        REFUSAL,
+        [dict(prose)],
+        hits,
+    )
+    assert refusal_sources == [dict(prose)]

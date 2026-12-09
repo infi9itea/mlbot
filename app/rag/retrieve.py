@@ -23,11 +23,37 @@ from app.rag.build_index import tokenize
 
 RRF_K = 60
 CANDIDATES = 20
+MAX_ROWS_PER_TABLE = 2
 ROW_CHUNK_RE = re.compile(r"-r\d+$")
 
 
 def is_row_chunk(chunk: dict) -> bool:
     return bool(ROW_CHUNK_RE.search(chunk["id"]))
+
+
+def diversify(
+    fused: list["Retrieved"], k: int, max_rows_per_table: int = MAX_ROWS_PER_TABLE
+) -> list["Retrieved"]:
+    """Take the best k, but at most N row chunks from any one table.
+
+    Five rows of Table 1.2.1 can otherwise fill the whole context for a
+    house-price question. The full table is a separate chunk, so capping the
+    rows loses no facts and leaves room for the prose that defines the model.
+    """
+
+    results: list[Retrieved] = []
+    seen_rows: dict[str, int] = {}
+    for item in fused:
+        if is_row_chunk(item.chunk):
+            label = item.chunk["label"].lower()
+            used = seen_rows.get(label, 0)
+            if used >= max_rows_per_table:
+                continue
+            seen_rows[label] = used + 1
+        results.append(item)
+        if len(results) >= k:
+            break
+    return results
 
 
 @dataclass
@@ -123,17 +149,20 @@ class Retriever:
                 )
             )
         fused.sort(key=lambda item: item.score, reverse=True)
-        results = fused[:k]
+        results = diversify(fused, k)
 
         # "What does Figure 3.2.1 show?" must retrieve that figure, even when a
-        # prose paragraph mentions it more often. An explicit identifier wins.
+        # prose paragraph mentions it more often. An explicit identifier wins,
+        # even if fusion already placed the chunk lower: promotion makes it
+        # [S1], which the model is likelier to cite.
         identifier = re.search(
             r"\b(table|figure)\s+((?:[A-Za-z]\.)?\d+(?:\.\d+)+)", question, re.I
         )
         if identifier:
             wanted = f"{identifier.group(1).title()} {identifier.group(2)}".lower()
             named = self.by_label.get(wanted)
-            if named is not None and all(hit.chunk["id"] != named["id"] for hit in results):
+            if named is not None:
+                results = [hit for hit in results if hit.chunk["id"] != named["id"]]
                 results.insert(0, Retrieved(chunk=named, score=1.0, cosine=0.0, bm25=0.0))
                 results = results[:k]
         return results
