@@ -161,10 +161,14 @@ form.addEventListener("submit", async (event) => {
       for (const source of data.sources) {
         const row = document.createElement("div");
         row.className = "source";
+        const title = source.label || source.section;
+        const detail = source.label
+          ? `Page ${source.page} · ${escapeHtml(source.section)}`
+          : `Page ${source.page}`;
         row.innerHTML =
           `<span class="badge ${source.type}">${source.type}</span>` +
-          `<div><a href="#" aria-label="Source page ${source.page}">${escapeHtml(source.label)}</a>` +
-          `<small>Page ${source.page} · ${escapeHtml(source.section)}</small></div>`;
+          `<div><a href="#" aria-label="Source page ${source.page}">${escapeHtml(title)}</a>` +
+          `<small>${detail}</small></div>`;
         sourcesEl.appendChild(row);
       }
     }

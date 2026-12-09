@@ -11,7 +11,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from app.config import ROOT, settings
 from app.gemini import GeminiError
@@ -87,6 +87,14 @@ async def protect_shared_demo(request: Request, call_next):
 class AskRequest(BaseModel):
     question: str = Field(min_length=1, max_length=800, examples=["What is overfitting?"])
 
+    @field_validator("question")
+    @classmethod
+    def question_not_blank(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("question must not be blank")
+        return value
+
 
 class Source(BaseModel):
     section: str
@@ -113,6 +121,12 @@ async def ask(request: AskRequest) -> AskResponse:
         result = await run_in_threadpool(answer, request.question)
     except GeminiError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except OSError as exc:
+        # e.g. data/index/ is missing or unreadable. The service is not ready;
+        # that is a 503, not a 500 with a stack trace.
+        raise HTTPException(
+            status_code=503, detail=f"Index unavailable: {exc}"
+        ) from exc
     return AskResponse(**result.as_response())
 
 

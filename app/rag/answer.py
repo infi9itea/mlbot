@@ -48,11 +48,14 @@ class AnswerResult:
 
 
 def source_dict(chunk: dict) -> dict:
+    # The task's schema says label is the table/figure number, or empty. Text
+    # and formula passages are identified by their section and page instead.
+    label = chunk["label"] if chunk["type"] in {"table", "figure"} else ""
     return {
         "section": chunk["section"],
         "page": chunk["page"],
         "type": chunk["type"],
-        "label": chunk["label"],
+        "label": label,
     }
 
 

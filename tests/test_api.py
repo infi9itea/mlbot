@@ -39,7 +39,7 @@ def test_house_price_answer_cites_page_16():
             "section": "3.2 Fitting by Least Squares",
             "page": 16,
             "type": "text",
-            "label": "3.2 Fitting by Least Squares",
+            "label": "",
         }
     ]
 
@@ -47,6 +47,23 @@ def test_house_price_answer_cites_page_16():
 def test_empty_question_is_rejected():
     response = client.post("/ask", json={"question": ""})
     assert response.status_code == 422
+
+
+def test_whitespace_only_question_is_rejected():
+    response = client.post("/ask", json={"question": "   \n\t "})
+    assert response.status_code == 422
+
+
+def test_missing_index_is_a_503_not_a_500(monkeypatch):
+    import app.main as main
+
+    def missing_index(question):
+        raise FileNotFoundError("data/index/faiss.index")
+
+    monkeypatch.setattr(main, "answer", missing_index)
+    response = client.post("/ask", json={"question": "What is overfitting?"})
+    assert response.status_code == 503
+    assert "Index unavailable" in response.json()["detail"]
 
 
 def test_demo_password_protects_ui_and_api(monkeypatch):
