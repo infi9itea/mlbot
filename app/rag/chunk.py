@@ -19,7 +19,13 @@ from pathlib import Path
 
 from app.config import settings
 
-CHUNK_VERSION = 4
+CHUNK_VERSION = 5
+
+# PyMuPDF flattens the stacked fraction in equation 4.1.1 to
+# "1 1 + e−z". Restore the readable inline form; the meaning is unchanged.
+FORMULA_TEXT_FIXES = {
+    "sigmoid(z) = 1 1 + e−z . (4.1.1)": "sigmoid(z) = 1 / (1 + e^(-z)). (4.1.1)",
+}
 
 
 def clean(text: str) -> str:
@@ -68,23 +74,45 @@ def build_chunks() -> list[dict]:
     chunks: list[dict] = []
     counters = {"text": 0, "formula": 0}
 
-    for element in extracted["texts"]:
+    elements = extracted["texts"]
+    index = 0
+    while index < len(elements):
+        element = elements[index]
         kind = element["type"] if element["type"] in {"text", "formula"} else "text"
         counters[kind] += 1
-        chunk_id = f"{kind}-p{element['page']:03d}-{counters[kind]:02d}"
-        text = clean(element["text"])
+        page = int(element["page"])
         section = element["section"]
+        text = clean(element["text"])
+        text = FORMULA_TEXT_FIXES.get(text, text)
+
+        # The extractor emits "Worked Example: ..." as its own block because it
+        # is set in a heading font. A worked example is one unit, so keep the
+        # title with the body instead of cutting it in half. The body keeps its
+        # original counter, so IDs of later chunks do not shift.
+        if text.lower().startswith("worked example:") and index + 1 < len(elements):
+            nxt = elements[index + 1]
+            if nxt["page"] == element["page"] and nxt["section"] == element["section"]:
+                next_kind = nxt["type"] if nxt["type"] in {"text", "formula"} else "text"
+                counters[next_kind] += 1
+                kind = next_kind
+                page = int(nxt["page"])
+                section = nxt["section"]
+                text = text + "\n\n" + clean(nxt["text"])
+                index += 1
+
+        chunk_id = f"{kind}-p{page:03d}-{counters[kind]:02d}"
         chunks.append(
             {
                 "id": chunk_id,
                 "type": kind,
                 "label": source_label(kind, "", section),
                 "section": section,
-                "page": int(element["page"]),
+                "page": page,
                 "text": text,
                 "embed_text": f"{section}. {text}",
             }
         )
+        index += 1
 
     for table in extracted["tables"]:
         body = table_text(table)

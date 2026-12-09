@@ -1,5 +1,5 @@
 {
- "version": 4,
+ "version": 5,
  "chunks": [
   {
    "id": "text-p005-01",
@@ -569,22 +569,13 @@
    "embed_text": "2.2 Probability and Uncertainty. P(hypothesis | evidence) = P(evidence | hypothesis) × P(hypothesis)"
   },
   {
-   "id": "text-p011-52",
-   "type": "text",
-   "label": "2.2 Probability and Uncertainty",
-   "section": "2.2 Probability and Uncertainty",
-   "page": 11,
-   "text": "Worked Example: A medical test",
-   "embed_text": "2.2 Probability and Uncertainty. Worked Example: A medical test"
-  },
-  {
    "id": "text-p011-53",
    "type": "text",
    "label": "2.2 Probability and Uncertainty",
    "section": "2.2 Probability and Uncertainty",
    "page": 11,
-   "text": "A disease affects 1% of a population. A test detects it in 95% of people who have it, but also wrongly signals it in 5% of people who do not. Out of 10 000 people, about 100 are ill and 95 of them test positive; of the 9 900 healthy people, about 495 also test positive. So of the 590 positive results, only 95—about 16%—are true cases. Even a “95% accurate” test is mostly wrong when the condition is rare, because the prior matters.",
-   "embed_text": "2.2 Probability and Uncertainty. A disease affects 1% of a population. A test detects it in 95% of people who have it, but also wrongly signals it in 5% of people who do not. Out of 10 000 people, about 100 are ill and 95 of them test positive; of the 9 900 healthy people, about 495 also test positive. So of the 590 positive results, only 95—about 16%—are true cases. Even a “95% accurate” test is mostly wrong when the condition is rare, because the prior matters."
+   "text": "Worked Example: A medical test\n\nA disease affects 1% of a population. A test detects it in 95% of people who have it, but also wrongly signals it in 5% of people who do not. Out of 10 000 people, about 100 are ill and 95 of them test positive; of the 9 900 healthy people, about 495 also test positive. So of the 590 positive results, only 95—about 16%—are true cases. Even a “95% accurate” test is mostly wrong when the condition is rare, because the prior matters.",
+   "embed_text": "2.2 Probability and Uncertainty. Worked Example: A medical test\n\nA disease affects 1% of a population. A test detects it in 95% of people who have it, but also wrongly signals it in 5% of people who do not. Out of 10 000 people, about 100 are ill and 95 of them test positive; of the 9 900 healthy people, about 495 also test positive. So of the 590 positive results, only 95—about 16%—are true cases. Even a “95% accurate” test is mostly wrong when the condition is rare, because the prior matters."
   },
   {
    "id": "text-p011-54",
@@ -965,22 +956,13 @@
    "embed_text": "3.2 Fitting by Least Squares. fitted line makes the sum of their squares as small as possible."
   },
   {
-   "id": "text-p016-88",
-   "type": "text",
-   "label": "3.2 Fitting by Least Squares",
-   "section": "3.2 Fitting by Least Squares",
-   "page": 16,
-   "text": "Worked Example: Reading a fitted model",
-   "embed_text": "3.2 Fitting by Least Squares. Worked Example: Reading a fitted model"
-  },
-  {
    "id": "text-p016-89",
    "type": "text",
    "label": "3.2 Fitting by Least Squares",
    "section": "3.2 Fitting by Least Squares",
    "page": 16,
-   "text": "A model for house prices (in thousands of dollars) is fitted on area and age. It learns an intercept of 40, a weight of 2.1 on area in square metres, and a weight of −1.5 on age in years. A 100 m2 house aged 20 years is therefore predicted at 40 + 210 −30 = 220 thousand dollars. Each extra square metre adds about $2 100 to the prediction; each additional year of age subtracts about $1 500. If the house actually sold for 235, the residual is +15.",
-   "embed_text": "3.2 Fitting by Least Squares. A model for house prices (in thousands of dollars) is fitted on area and age. It learns an intercept of 40, a weight of 2.1 on area in square metres, and a weight of −1.5 on age in years. A 100 m2 house aged 20 years is therefore predicted at 40 + 210 −30 = 220 thousand dollars. Each extra square metre adds about $2 100 to the prediction; each additional year of age subtracts about $1 500. If the house actually sold for 235, the residual is +15."
+   "text": "Worked Example: Reading a fitted model\n\nA model for house prices (in thousands of dollars) is fitted on area and age. It learns an intercept of 40, a weight of 2.1 on area in square metres, and a weight of −1.5 on age in years. A 100 m2 house aged 20 years is therefore predicted at 40 + 210 −30 = 220 thousand dollars. Each extra square metre adds about $2 100 to the prediction; each additional year of age subtracts about $1 500. If the house actually sold for 235, the residual is +15.",
+   "embed_text": "3.2 Fitting by Least Squares. Worked Example: Reading a fitted model\n\nA model for house prices (in thousands of dollars) is fitted on area and age. It learns an intercept of 40, a weight of 2.1 on area in square metres, and a weight of −1.5 on age in years. A 100 m2 house aged 20 years is therefore predicted at 40 + 210 −30 = 220 thousand dollars. Each extra square metre adds about $2 100 to the prediction; each additional year of age subtracts about $1 500. If the house actually sold for 235, the residual is +15."
   },
   {
    "id": "text-p016-90",
@@ -1357,8 +1339,8 @@
    "label": "Formula, 4.1 Logistic Regression",
    "section": "4.1 Logistic Regression",
    "page": 20,
-   "text": "sigmoid(z) = 1 1 + e−z . (4.1.1)",
-   "embed_text": "4.1 Logistic Regression. sigmoid(z) = 1 1 + e−z . (4.1.1)"
+   "text": "sigmoid(z) = 1 / (1 + e^(-z)). (4.1.1)",
+   "embed_text": "4.1 Logistic Regression. sigmoid(z) = 1 / (1 + e^(-z)). (4.1.1)"
   },
   {
    "id": "text-p021-122",
@@ -1397,22 +1379,13 @@
    "embed_text": "4.2 Training a Classifier. Linearly separable data. A dataset is linearly separable if a single straight line (or hyperplane) can divide the classes perfectly. On such data an unregularised logistic regression keeps increasing its weights indefinitely, becoming overconfident; a regularisation penalty prevents this."
   },
   {
-   "id": "text-p021-126",
-   "type": "text",
-   "label": "4.2 Training a Classifier",
-   "section": "4.2 Training a Classifier",
-   "page": 21,
-   "text": "Worked Example: Interpreting a credit model",
-   "embed_text": "4.2 Training a Classifier. Worked Example: Interpreting a credit model"
-  },
-  {
    "id": "text-p021-127",
    "type": "text",
    "label": "4.2 Training a Classifier",
    "section": "4.2 Training a Classifier",
    "page": 21,
-   "text": "A logistic model for loan default gives the feature “number of late payments” a weight of 0.4. Raising a feature by one unit adds its weight to the log-odds, which multiplies the odds by about 1.5. So each additional late payment makes default roughly one and a half times as likely in odds terms, all else being equal. A weight of −0.7 on “years with current employer” would instead halve the odds for each additional year.",
-   "embed_text": "4.2 Training a Classifier. A logistic model for loan default gives the feature “number of late payments” a weight of 0.4. Raising a feature by one unit adds its weight to the log-odds, which multiplies the odds by about 1.5. So each additional late payment makes default roughly one and a half times as likely in odds terms, all else being equal. A weight of −0.7 on “years with current employer” would instead halve the odds for each additional year."
+   "text": "Worked Example: Interpreting a credit model\n\nA logistic model for loan default gives the feature “number of late payments” a weight of 0.4. Raising a feature by one unit adds its weight to the log-odds, which multiplies the odds by about 1.5. So each additional late payment makes default roughly one and a half times as likely in odds terms, all else being equal. A weight of −0.7 on “years with current employer” would instead halve the odds for each additional year.",
+   "embed_text": "4.2 Training a Classifier. Worked Example: Interpreting a credit model\n\nA logistic model for loan default gives the feature “number of late payments” a weight of 0.4. Raising a feature by one unit adds its weight to the log-odds, which multiplies the odds by about 1.5. So each additional late payment makes default roughly one and a half times as likely in odds terms, all else being equal. A weight of −0.7 on “years with current employer” would instead halve the odds for each additional year."
   },
   {
    "id": "formula-p021-02",
@@ -1442,22 +1415,13 @@
    "embed_text": "4.3 More Than Two Classes. One-versus-rest. One-versus-rest is a strategy for multiclass problems that trains one binary classifier per class, each separating that class from all the others, and predicts the class whose classifier is most confident. It allows any binary method to handle many classes."
   },
   {
-   "id": "text-p022-129",
-   "type": "text",
-   "label": "4.3 More Than Two Classes",
-   "section": "4.3 More Than Two Classes",
-   "page": 22,
-   "text": "Worked Example: From scores to probabilities",
-   "embed_text": "4.3 More Than Two Classes. Worked Example: From scores to probabilities"
-  },
-  {
    "id": "text-p022-130",
    "type": "text",
    "label": "4.3 More Than Two Classes",
    "section": "4.3 More Than Two Classes",
    "page": 22,
-   "text": "A three-class model outputs scores of 2.0 for “cat”, 1.0 for “dog” and 0.1 for “rabbit”. Softmax converts these to probabilities of about 66%, 24% and 10%. The model predicts “cat”, but it is noticeably less certain than the gap between the raw scores might suggest.",
-   "embed_text": "4.3 More Than Two Classes. A three-class model outputs scores of 2.0 for “cat”, 1.0 for “dog” and 0.1 for “rabbit”. Softmax converts these to probabilities of about 66%, 24% and 10%. The model predicts “cat”, but it is noticeably less certain than the gap between the raw scores might suggest."
+   "text": "Worked Example: From scores to probabilities\n\nA three-class model outputs scores of 2.0 for “cat”, 1.0 for “dog” and 0.1 for “rabbit”. Softmax converts these to probabilities of about 66%, 24% and 10%. The model predicts “cat”, but it is noticeably less certain than the gap between the raw scores might suggest.",
+   "embed_text": "4.3 More Than Two Classes. Worked Example: From scores to probabilities\n\nA three-class model outputs scores of 2.0 for “cat”, 1.0 for “dog” and 0.1 for “rabbit”. Softmax converts these to probabilities of about 66%, 24% and 10%. The model predicts “cat”, but it is noticeably less certain than the gap between the raw scores might suggest."
   },
   {
    "id": "text-p022-131",
@@ -1820,22 +1784,13 @@
    "embed_text": "5.3 Measuring Classification Performance. F1 score. The F1 score combines precision and recall into one number using their harmonic mean. It is high only when both are high, making it a good single summary for imbalanced problems."
   },
   {
-   "id": "text-p026-159",
-   "type": "text",
-   "label": "5.3 Measuring Classification Performance",
-   "section": "5.3 Measuring Classification Performance",
-   "page": 26,
-   "text": "Worked Example: Why accuracy can mislead",
-   "embed_text": "5.3 Measuring Classification Performance. Worked Example: Why accuracy can mislead"
-  },
-  {
    "id": "text-p026-160",
    "type": "text",
    "label": "5.3 Measuring Classification Performance",
    "section": "5.3 Measuring Classification Performance",
    "page": 26,
-   "text": "A fraud detector is tested on 10 000 transactions, 100 of which are fraudulent. It flags 120 transactions, 80 of them truly fraudulent. Accuracy is 99.4%, precision is 67% (80 of 120 alarms are real), recall is 80% (80 of 100 frauds caught), and F1 is about 73%. A useless model that never flags anything would still score 99.0% accuracy—but 0% recall. On imbalanced data, always report precision and recall.",
-   "embed_text": "5.3 Measuring Classification Performance. A fraud detector is tested on 10 000 transactions, 100 of which are fraudulent. It flags 120 transactions, 80 of them truly fraudulent. Accuracy is 99.4%, precision is 67% (80 of 120 alarms are real), recall is 80% (80 of 100 frauds caught), and F1 is about 73%. A useless model that never flags anything would still score 99.0% accuracy—but 0% recall. On imbalanced data, always report precision and recall."
+   "text": "Worked Example: Why accuracy can mislead\n\nA fraud detector is tested on 10 000 transactions, 100 of which are fraudulent. It flags 120 transactions, 80 of them truly fraudulent. Accuracy is 99.4%, precision is 67% (80 of 120 alarms are real), recall is 80% (80 of 100 frauds caught), and F1 is about 73%. A useless model that never flags anything would still score 99.0% accuracy—but 0% recall. On imbalanced data, always report precision and recall.",
+   "embed_text": "5.3 Measuring Classification Performance. Worked Example: Why accuracy can mislead\n\nA fraud detector is tested on 10 000 transactions, 100 of which are fraudulent. It flags 120 transactions, 80 of them truly fraudulent. Accuracy is 99.4%, precision is 67% (80 of 120 alarms are real), recall is 80% (80 of 100 frauds caught), and F1 is about 73%. A useless model that never flags anything would still score 99.0% accuracy—but 0% recall. On imbalanced data, always report precision and recall."
   },
   {
    "id": "text-p026-161",
@@ -2162,22 +2117,13 @@
    "embed_text": "6.1 k-Nearest Neighbours. Feature scaling. Feature scaling puts all features on comparable numeric ranges before distances are computed. Without it, a feature measured in thousands (such as income) would overwhelm one measured in single digits (such as number of children), regardless of which is more informative."
   },
   {
-   "id": "text-p030-184",
-   "type": "text",
-   "label": "6.1 k-Nearest Neighbours",
-   "section": "6.1 k-Nearest Neighbours",
-   "page": 30,
-   "text": "Worked Example: Classifying a new customer",
-   "embed_text": "6.1 k-Nearest Neighbours. Worked Example: Classifying a new customer"
-  },
-  {
    "id": "text-p030-185",
    "type": "text",
    "label": "6.1 k-Nearest Neighbours",
    "section": "6.1 k-Nearest Neighbours",
    "page": 30,
-   "text": "A bank stores past customers described by scaled income and scaled credit history, each labelled “repaid” or “defaulted”. For a new applicant, it finds the five most similar past customers: four repaid and one defaulted. With k = 5 the applicant is classified as likely to repay, and the vote fraction—four in five—gives a rough confidence of 80%.",
-   "embed_text": "6.1 k-Nearest Neighbours. A bank stores past customers described by scaled income and scaled credit history, each labelled “repaid” or “defaulted”. For a new applicant, it finds the five most similar past customers: four repaid and one defaulted. With k = 5 the applicant is classified as likely to repay, and the vote fraction—four in five—gives a rough confidence of 80%."
+   "text": "Worked Example: Classifying a new customer\n\nA bank stores past customers described by scaled income and scaled credit history, each labelled “repaid” or “defaulted”. For a new applicant, it finds the five most similar past customers: four repaid and one defaulted. With k = 5 the applicant is classified as likely to repay, and the vote fraction—four in five—gives a rough confidence of 80%.",
+   "embed_text": "6.1 k-Nearest Neighbours. Worked Example: Classifying a new customer\n\nA bank stores past customers described by scaled income and scaled credit history, each labelled “repaid” or “defaulted”. For a new applicant, it finds the five most similar past customers: four repaid and one defaulted. With k = 5 the applicant is classified as likely to repay, and the vote fraction—four in five—gives a rough confidence of 80%."
   },
   {
    "id": "text-p030-186",
@@ -2297,22 +2243,13 @@
    "embed_text": "6.2 Naïve Bayes. Definition 6.2.2 (Laplace smoothing). Laplace (add-one) smoothing adds a small imaginary count to every feature value in every class before probabilities are calculated. It prevents a value never seen with a class in training from receiving a probability of exactly zero, which would otherwise veto that class outright."
   },
   {
-   "id": "text-p031-194",
-   "type": "text",
-   "label": "6.2 Naïve Bayes",
-   "section": "6.2 Naïve Bayes",
-   "page": 31,
-   "text": "Worked Example: Filtering a message",
-   "embed_text": "6.2 Naïve Bayes. Worked Example: Filtering a message"
-  },
-  {
    "id": "text-p031-195",
    "type": "text",
    "label": "6.2 Naïve Bayes",
    "section": "6.2 Naïve Bayes",
    "page": 31,
-   "text": "In a training set, 40% of messages are spam. The word “offer” appears in most spam but few genuine messages; the word “meeting” appears in many genuine messages and almost no spam. A new message contains “offer” but not “meeting”. Both clues point the same way, so multiplying the prior by the per-word evidence for each class leaves spam roughly four times more probable than genuine mail. The message is classified as spam with a posterior probability of about 80%.",
-   "embed_text": "6.2 Naïve Bayes. In a training set, 40% of messages are spam. The word “offer” appears in most spam but few genuine messages; the word “meeting” appears in many genuine messages and almost no spam. A new message contains “offer” but not “meeting”. Both clues point the same way, so multiplying the prior by the per-word evidence for each class leaves spam roughly four times more probable than genuine mail. The message is classified as spam with a posterior probability of about 80%."
+   "text": "Worked Example: Filtering a message\n\nIn a training set, 40% of messages are spam. The word “offer” appears in most spam but few genuine messages; the word “meeting” appears in many genuine messages and almost no spam. A new message contains “offer” but not “meeting”. Both clues point the same way, so multiplying the prior by the per-word evidence for each class leaves spam roughly four times more probable than genuine mail. The message is classified as spam with a posterior probability of about 80%.",
+   "embed_text": "6.2 Naïve Bayes. Worked Example: Filtering a message\n\nIn a training set, 40% of messages are spam. The word “offer” appears in most spam but few genuine messages; the word “meeting” appears in many genuine messages and almost no spam. A new message contains “offer” but not “meeting”. Both clues point the same way, so multiplying the prior by the per-word evidence for each class leaves spam roughly four times more probable than genuine mail. The message is classified as spam with a posterior probability of about 80%."
   },
   {
    "id": "text-p031-196",
@@ -3053,22 +2990,13 @@
    "embed_text": "8.3 How Networks Learn. Batch size. The batch size is the number of training examples used to compute each weight update. Small batches give noisy but frequent updates; large batches give smoother but more expensive ones."
   },
   {
-   "id": "text-p040-256",
-   "type": "text",
-   "label": "8.3 How Networks Learn",
-   "section": "8.3 How Networks Learn",
-   "page": 40,
-   "text": "Worked Example: One training step in words",
-   "embed_text": "8.3 How Networks Learn. Worked Example: One training step in words"
-  },
-  {
    "id": "text-p040-257",
    "type": "text",
    "label": "8.3 How Networks Learn",
    "section": "8.3 How Networks Learn",
    "page": 40,
-   "text": "A network predicts a house is worth $250 000; it sold for $230 000. The forward pass produced this prediction. The loss records an error of $20 000. Back-propagation then traces the error backwards: the output weights that pushed the prediction up are told to shrink slightly, and the hidden units that fed them are told how they, in turn, should change. After the update, the same house would be predicted a little closer to its true price. Repeating this over millions of examples is how a network learns.",
-   "embed_text": "8.3 How Networks Learn. A network predicts a house is worth $250 000; it sold for $230 000. The forward pass produced this prediction. The loss records an error of $20 000. Back-propagation then traces the error backwards: the output weights that pushed the prediction up are told to shrink slightly, and the hidden units that fed them are told how they, in turn, should change. After the update, the same house would be predicted a little closer to its true price. Repeating this over millions of examples is how a network learns."
+   "text": "Worked Example: One training step in words\n\nA network predicts a house is worth $250 000; it sold for $230 000. The forward pass produced this prediction. The loss records an error of $20 000. Back-propagation then traces the error backwards: the output weights that pushed the prediction up are told to shrink slightly, and the hidden units that fed them are told how they, in turn, should change. After the update, the same house would be predicted a little closer to its true price. Repeating this over millions of examples is how a network learns.",
+   "embed_text": "8.3 How Networks Learn. Worked Example: One training step in words\n\nA network predicts a house is worth $250 000; it sold for $230 000. The forward pass produced this prediction. The loss records an error of $20 000. Back-propagation then traces the error backwards: the output weights that pushed the prediction up are told to shrink slightly, and the hidden units that fed them are told how they, in turn, should change. After the update, the same house would be predicted a little closer to its true price. Repeating this over millions of examples is how a network learns."
   },
   {
    "id": "text-p040-258",
@@ -3368,22 +3296,13 @@
    "embed_text": "9.1 Clustering. Elbow method and silhouette score. The elbow method plots the within-cluster sum of squares against the number of clusters and looks for the point where adding clusters stops giving large improvements. The silhouette score measures, for each example, how much closer it is to its own cluster than to the nearest other cluster; higher average silhouettes indicate better-separated clusters."
   },
   {
-   "id": "text-p044-284",
-   "type": "text",
-   "label": "9.1 Clustering",
-   "section": "9.1 Clustering",
-   "page": 44,
-   "text": "Worked Example: Segmenting customers",
-   "embed_text": "9.1 Clustering. Worked Example: Segmenting customers"
-  },
-  {
    "id": "text-p044-285",
    "type": "text",
    "label": "9.1 Clustering",
    "section": "9.1 Clustering",
    "page": 44,
-   "text": "A retailer describes each customer by scaled annual spend and scaled visit frequency, then runs k-means with three clusters. The result reveals three segments: frequent high spenders, occasional high spenders, and frequent low spenders. Each centroid summarises a typical customer of its segment and can guide a different marketing approach.",
-   "embed_text": "9.1 Clustering. A retailer describes each customer by scaled annual spend and scaled visit frequency, then runs k-means with three clusters. The result reveals three segments: frequent high spenders, occasional high spenders, and frequent low spenders. Each centroid summarises a typical customer of its segment and can guide a different marketing approach."
+   "text": "Worked Example: Segmenting customers\n\nA retailer describes each customer by scaled annual spend and scaled visit frequency, then runs k-means with three clusters. The result reveals three segments: frequent high spenders, occasional high spenders, and frequent low spenders. Each centroid summarises a typical customer of its segment and can guide a different marketing approach.",
+   "embed_text": "9.1 Clustering. Worked Example: Segmenting customers\n\nA retailer describes each customer by scaled annual spend and scaled visit frequency, then runs k-means with three clusters. The result reveals three segments: frequent high spenders, occasional high spenders, and frequent low spenders. Each centroid summarises a typical customer of its segment and can guide a different marketing approach."
   },
   {
    "id": "text-p044-286",
@@ -3494,22 +3413,13 @@
    "embed_text": "9.3 Dimensionality Reduction. variance for small images of handwritten digits; about 20 of the 64 components retain 90% of the variation."
   },
   {
-   "id": "text-p045-298",
-   "type": "text",
-   "label": "9.3 Dimensionality Reduction",
-   "section": "9.3 Dimensionality Reduction",
-   "page": 45,
-   "text": "Worked Example: Compressing images",
-   "embed_text": "9.3 Dimensionality Reduction. Worked Example: Compressing images"
-  },
-  {
    "id": "text-p045-299",
    "type": "text",
    "label": "9.3 Dimensionality Reduction",
    "section": "9.3 Dimensionality Reduction",
    "page": 45,
-   "text": "Each small image of a handwritten digit is described by 64 pixel values. PCA shows that about 20 principal components account for 90% of the variation across the images. Replacing the 64 raw pixels with these 20 components shrinks the data by two-thirds, removes much of the pixel noise, and usually leaves classification accuracy almost unchanged.",
-   "embed_text": "9.3 Dimensionality Reduction. Each small image of a handwritten digit is described by 64 pixel values. PCA shows that about 20 principal components account for 90% of the variation across the images. Replacing the 64 raw pixels with these 20 components shrinks the data by two-thirds, removes much of the pixel noise, and usually leaves classification accuracy almost unchanged."
+   "text": "Worked Example: Compressing images\n\nEach small image of a handwritten digit is described by 64 pixel values. PCA shows that about 20 principal components account for 90% of the variation across the images. Replacing the 64 raw pixels with these 20 components shrinks the data by two-thirds, removes much of the pixel noise, and usually leaves classification accuracy almost unchanged.",
+   "embed_text": "9.3 Dimensionality Reduction. Worked Example: Compressing images\n\nEach small image of a handwritten digit is described by 64 pixel values. PCA shows that about 20 principal components account for 90% of the variation across the images. Replacing the 64 raw pixels with these 20 components shrinks the data by two-thirds, removes much of the pixel noise, and usually leaves classification accuracy almost unchanged."
   },
   {
    "id": "text-p045-300",

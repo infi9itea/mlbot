@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from app.config import settings
-from app.rag.answer import REFUSAL, ensure_named_source
+from app.rag.answer import REFUSAL, ensure_named_source, source_dict
 from app.rag.calc import calculate, evaluate
 from app.rag.chunk import build_chunks
 from app.rag.retrieve import Retrieved, diversify, get_retriever, is_row_chunk
@@ -117,6 +117,17 @@ def test_chunks_are_stable_and_complete():
     assert any(c["id"].startswith("table-A-1-1-r") for c in chunks)
 
 
+def test_worked_example_heading_stays_with_its_body():
+    chunks = build_chunks()
+    example = next(
+        c
+        for c in chunks
+        if c["text"].startswith("Worked Example: Reading a fitted model")
+    )
+    assert "intercept of 40" in example["text"]
+    assert "weight of 2.1" in example["text"]
+
+
 def test_retriever_prefers_full_table_for_identifier():
     retriever = get_retriever()
     canonical = retriever.by_label["table 1.2.1"]
@@ -162,6 +173,18 @@ def test_diversify_caps_row_chunks_per_table():
     kept_rows = [item for item in results if is_row_chunk(item.chunk)]
     assert len(kept_rows) == 2
     assert results[-1].chunk["id"] == "text-p016-89"
+
+
+def test_source_labels_are_table_figure_or_empty():
+    base = {"section": "3.5 Regularisation", "page": 18}
+    text = source_dict({**base, "type": "text", "label": "3.5 Regularisation"})
+    table = source_dict({**base, "type": "table", "label": "Table 3.5.1"})
+    figure = source_dict({**base, "type": "figure", "label": "Figure 3.5.1"})
+    formula = source_dict({**base, "type": "formula", "label": "Formula, 4.1"})
+
+    assert text["label"] == "" and formula["label"] == ""
+    assert table["label"] == "Table 3.5.1"
+    assert figure["label"] == "Figure 3.5.1"
 
 
 def test_named_table_is_always_a_source():
