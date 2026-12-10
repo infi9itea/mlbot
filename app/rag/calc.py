@@ -69,15 +69,21 @@ BARE_EXPRESSION_RE = re.compile(
     r"(?<![\w.])-?\d+(?:\.\d+)?\s*[+\-*/^]\s*-?\d+(?:\.\d+)?(?![\w.])"
 )
 EXPLICIT_TABLE_RE = re.compile(r"\btable\s+[A-Za-z]?\d+(?:\.\d+)*\b", re.I)
-# A column aggregate over a filtered subset is not something this handler can
-# compute: it only sees the whole column. Fall through instead of presenting
-# the unfiltered value as if it answered the filtered question.
-FILTER_RE = re.compile(
-    r"\b(?:larger|greater|bigger|more|higher|smaller|less|lower|fewer|older|younger|newer)\s+than\b"
-    r"|\b(?:over|under|above|below|only|where|excluding|except|without|besides|between)\b"
-    r"|\b(?:that\s+are|which\s+have|that\s+have|at\s+least|at\s+most)\b",
-    re.I,
-)
+# An unfiltered aggregate leaves only neutral filler behind once the table
+# label, aggregate word and column name are removed. Anything else is a
+# qualifier ("larger than 100 m2", "built after 2010", "first three houses")
+# and this handler must fall through to retrieval.
+ALLOWED_FILLER = {
+    "a", "an", "the", "all", "of", "in", "from", "for", "by", "on", "is", "what",
+    "every", "each", "over", "five", "5", "four", "4", "three", "3", "two", "2", "one",
+    "houses", "house", "rows", "row", "entries", "entry", "available", "listed",
+    "given", "above", "shown", "column", "values", "value", "it", "me", "tell",
+}
+
+NUMBER_WORDS = {
+    "zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
+    "seven": 7, "eight": 8, "nine": 9, "ten": 10,
+}
 
 
 def is_calculation_request(question: str) -> bool:
@@ -329,9 +335,8 @@ def table_column(question: str, chunks: list[dict]) -> CalcResult | None:
     q = question.lower()
     # A retrieved example table must not answer an unqualified question like
     # "average price of a house in London". Require the question to name one.
-    if not EXPLICIT_TABLE_RE.search(q):
-        return None
-    if FILTER_RE.search(q):
+    table_match = EXPLICIT_TABLE_RE.search(q)
+    if not table_match:
         return None
     op_match = re.search(
         r"\b(mean|average|avg|sum|total|median|max|maximum|min|minimum)\b", q
@@ -340,6 +345,34 @@ def table_column(question: str, chunks: list[dict]) -> CalcResult | None:
         return None
     op = AGGREGATES[op_match.group(1)]
     tail = q[op_match.end() : op_match.end() + 80]
+    # Remove the table label, the aggregate word and the column name. What
+    # remains must be filler only; otherwise it is a filter this handler does
+    # not apply and the question should be answered by retrieval instead.
+    def allowed_residue(column_name: str | None) -> bool:
+        spans = sorted(
+            [(table_match.start(), table_match.end()), (op_match.start(), op_match.end())]
+        )
+        residue = ""
+        cursor = 0
+        for start, end in spans:
+            residue += q[cursor:start]
+            cursor = max(cursor, end)
+        residue += q[cursor:]
+        if column_name:
+            for word in re.findall(r"[a-zA-Z]+", column_name.lower()):
+                residue = re.sub(rf"\b{re.escape(word)}\b", " ", residue)
+        tokens = [t for t in re.findall(r"[a-z]+|\d+(?:\.\d+)?", residue.lower()) if t]
+        count = sum(
+            1 for t in tokens if t.isdigit() or NUMBER_WORDS.get(t) is not None or t in {"five"}
+        )
+        if count > 1:
+            return False
+        if column_name is None:
+            return True
+        return all(t in ALLOWED_FILLER or NUMBER_WORDS.get(t) is not None for t in tokens)
+
+    if not allowed_residue(None):
+        return None
     tables = [
         c
         for c in chunks
@@ -364,6 +397,8 @@ def table_column(question: str, chunks: list[dict]) -> CalcResult | None:
         if best is None:
             continue
         _, index, name = best
+        if not allowed_residue(name):
+            return None
         values = []
         for line in lines[2:]:
             cells = [cell.strip() for cell in line.strip("|").split("|")]

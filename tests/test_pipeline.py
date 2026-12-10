@@ -103,6 +103,8 @@ def test_table_column_ignores_filtered_questions():
     for question in (
         "What is the mean price of houses larger than 100 m2 in Table 1.2.1?",
         "What is the mean price of houses older than 10 years in Table 1.2.1?",
+        "What is the mean price of houses built after 2010 in Table 1.2.1?",
+        "What is the mean price of the first three houses in Table 1.2.1?",
     ):
         assert calculate(question, [TABLE_121_CHUNK]) is None
 
@@ -115,6 +117,11 @@ def test_table_column_still_handles_unfiltered_aggregates():
     assert mean is not None and abs(mean.value - 274.6) < 1e-9
     maximum = calculate("What is the maximum price in Table 1.2.1?", [TABLE_121_CHUNK])
     assert maximum is not None and maximum.value == 360
+    over_all = calculate(
+        "What is the mean price over all five houses in Table 1.2.1?",
+        [TABLE_121_CHUNK],
+    )
+    assert over_all is not None and abs(over_all.value - 274.6) < 1e-9
 
 
 def test_table_column_median_even_count():

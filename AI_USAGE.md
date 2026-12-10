@@ -175,7 +175,10 @@ These are real failures from the build, not hypotheticals. More detail is in
     reach the calculator.
 22. **Filtered table aggregates ignored the filter.** "Mean price of houses
     larger than 100 m2 in Table 1.2.1?" returned the whole-column mean, 274.6.
-    Column handlers now fall through when the question carries a filter.
+    The handler now uses an allowlist: after removing the table label, the
+    aggregate word and the column name, only neutral filler may remain.
+    Anything else ("built after 2010", "first three houses") falls through,
+    while "over all five houses" still computes.
 23. **The rate limiter trusted a spoofable header.** `_client_ip()` took the
     first `X-Forwarded-For` value, so a caller could mint a new bucket per
     request. It now ignores the header unless a trusted proxy count says how
@@ -183,9 +186,13 @@ These are real failures from the build, not hypotheticals. More detail is in
 24. **Retrieval mode was shared state.** `last_mode` lived on the singleton
     retriever, so concurrent requests could overwrite each other's header.
     `search()` now returns `(hits, mode)` per call.
-25. **Generation could hang for minutes.** Three models, four retries and 90s
-    timeouts multiplied. An overall deadline now bounds the whole call and
-    hands text to Groq, or raises `GeminiError`, when it is spent.
+25. **Generation could hang for minutes, and query embeddings had no budget.**
+    Three models, four retries and 90s timeouts multiplied. Generation is now
+    bounded by an overall deadline: when it expires, an expired flag breaks out
+    of both the model and thinking loops into the Groq section, and without a
+    Groq key it raises `GeminiError` for HTTP 503. Query embeddings get a
+    separate 6s / 2-attempt budget; when spent they raise so retrieval
+    degrades to BM25 instead of waiting on a slow embedding service.
 
 ## What the AI did *not* do
 

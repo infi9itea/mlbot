@@ -136,12 +136,13 @@ def generate_with_model(prompt: str, image: str | Path | None = None, temperatur
 
     deadline = _deadline()
     errors: list[str] = []
+    expired = False
     for model in _candidates():
-        _check_deadline(deadline)
+        if expired:
+            break
         # Gemini 3 models think by default; the lite fallback rejects the
         # thinking config, so try with it and retry once without on a 400.
         for thinking in (True, False):
-            _check_deadline(deadline)
             payload["generationConfig"] = dict(generation_config)
             if thinking and settings.thinking_budget >= 0 and "lite" not in model:
                 payload["generationConfig"]["thinkingConfig"] = {
@@ -157,13 +158,12 @@ def generate_with_model(prompt: str, image: str | Path | None = None, temperatur
                     deadline=deadline,
                 )
                 return _text_from_response(data), model
-            except _DeadlineExceeded as exc:
+            except _DeadlineExceeded:
                 errors.append(f"{model}: deadline exceeded")
+                expired = True
                 break
             except (GeminiError, httpx.HTTPError) as exc:
                 errors.append(f"{model}{' (thinking)' if thinking else ''}: {exc}")
-                if "HTTP 400" in str(exc) and thinking and deadline is not None and time.monotonic() >= deadline:
-                    break
                 if "HTTP 400" in str(exc) and thinking:
                     continue
                 break
@@ -179,7 +179,7 @@ def generate_with_model(prompt: str, image: str | Path | None = None, temperatur
         except Exception as exc:  # GroqError or a transport error
             errors.append(f"groq: {exc}")
 
-    raise GeminiError("All generation models failed:\n" + "\n".join(errors) or "no models configured")
+    raise GeminiError("All generation models failed:\n" + "\n".join(errors))
 
 
 def _text_from_response(data: dict) -> str:
@@ -194,11 +194,19 @@ def _text_from_response(data: dict) -> str:
     return text
 
 
+EMBED_BUDGET_S = 6.0
+EMBED_ATTEMPTS = 2
+
+
 def embed_texts(texts: list[str], task_type: str = "RETRIEVAL_DOCUMENT") -> list[list[float]]:
     """Embed up to 32 texts in one batch (the API's per-request limit here).
 
     The free tier counts each text against a per-minute quota, so the caller is
     responsible for pacing. build_index embeds in small batches with a sleep.
+
+    Query embeddings get a short separate budget so a slow embedding service
+    cannot hang a request: when it is spent this raises and the retriever
+    degrades to BM25.
     """
 
     if not texts:
@@ -214,10 +222,16 @@ def embed_texts(texts: list[str], task_type: str = "RETRIEVAL_DOCUMENT") -> list
             for text in texts
         ]
     }
+    deadline = time.monotonic() + EMBED_BUDGET_S if task_type == "RETRIEVAL_QUERY" else None
+    attempts = EMBED_ATTEMPTS if deadline is not None else 4
     data = _with_retries(
         lambda p=payload: _post(
-            f"models/{settings.gemini_embedding_model}:batchEmbedContents", p
-        )
+            f"models/{settings.gemini_embedding_model}:batchEmbedContents",
+            p,
+            timeout=_attempt_timeout(deadline),
+        ),
+        attempts=attempts,
+        deadline=deadline,
     )
     embeddings = data.get("embeddings") or []
     if len(embeddings) != len(texts):

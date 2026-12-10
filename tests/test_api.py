@@ -173,7 +173,6 @@ def test_generation_deadline_skips_to_groq_fallback(monkeypatch):
         raise gemini.GeminiError("HTTP 503: slow")
 
     monkeypatch.setattr(gemini, "_post", slow_post)
-    monkeypatch.setattr(gemini, "_candidates", lambda: ["slow-model"])
     monkeypatch.setattr(gemini.settings, "generation_deadline_s", 0.05)
     monkeypatch.setattr(gemini.settings, "groq_api_key", "test-key")
     monkeypatch.setattr(
@@ -185,6 +184,26 @@ def test_generation_deadline_skips_to_groq_fallback(monkeypatch):
     text, model = gemini.generate_with_model("What is overfitting?")
     assert text == "Fast fallback [S1]."
     assert model == "groq:test"
+
+
+def test_query_embedding_budget_gives_up_quickly(monkeypatch):
+    import time
+
+    import httpx
+    import pytest
+
+    import app.gemini as gemini
+
+    def failing_post(path, payload, timeout=90.0):
+        raise gemini.GeminiError("HTTP 503: unavailable")
+
+    monkeypatch.setattr(gemini, "_post", failing_post)
+    monkeypatch.setattr(gemini.time, "sleep", lambda seconds: None)
+
+    started = time.perf_counter()
+    with pytest.raises((gemini.GeminiError, httpx.HTTPError)):
+        gemini.embed_texts(["question"], task_type="RETRIEVAL_QUERY")
+    assert time.perf_counter() - started < 8
 
 
 def test_generation_deadline_without_groq_raises(monkeypatch):
