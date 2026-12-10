@@ -234,6 +234,24 @@ which is also returned as 503 instead of a stack trace.
 The demo page (`web/index.html`) is served from `/` and calls `/ask` with the
 same JSON; it is not a second implementation.
 
+### Demo page extras
+
+The page also has three optional features, all outside the required contract:
+
+- `GET /preview/table/{label}` and `GET /preview/figure/{label}` read
+  `data/extracted.json` through a small in-process cache and return the header,
+  rows, caption and page. `GET /figures/{filename}` serves a crop only after the
+  path is resolved and confirmed to be inside `data/figures/`, so a crafted name
+  cannot read another file.
+- `POST /ask` adds `X-Response-Time-Ms`, `X-Model` and `X-Retrieval-Mode`
+  headers. The body is unchanged, so a strict client still sees only
+  `{answer, sources}`.
+- Session history is a JavaScript array in `web/index.html`. Nothing is stored
+  server-side and a reload clears it.
+
+The previews use the same extracted objects that produced the chunks, so the
+table shown beside an answer is the table retrieval actually used.
+
 ## Shared demo protection
 
 `DEMO_PASSWORD` is optional and empty locally. When set, an HTTP middleware in

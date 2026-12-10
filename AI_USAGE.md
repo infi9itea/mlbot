@@ -129,6 +129,10 @@ These are real failures from the build, not hypotheticals. More detail is in
    worked example in half. The audit against the task text caught it; the
    chunker now merges the title with the following paragraph. Ten examples were
    merged (439 → 429 chunks) and the index was rebuilt.
+10. **Bare `[1]` citations.** A live figure answer cited `[1]` instead of
+    `[S1]`. The source mapper only understood `[S1]`, so it fell back to the
+    first retrieved passage. Caught while testing the bonus page; the answer is
+    now normalized before sources are mapped, with a unit test.
 
 ## What the AI did *not* do
 

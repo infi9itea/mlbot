@@ -37,6 +37,20 @@ Built for the NidusLab AI Software Engineer Intern task.
 - `sources` is `[]` for refusals and for arithmetic that needs no passage.
 - `GET /health` reports whether the index is loaded; `GET /` serves a demo page.
 
+`POST /ask` also returns optional, non-breaking headers: `X-Response-Time-Ms`,
+`X-Model` (`python` for calculator answers) and `X-Retrieval-Mode`. The JSON
+body is exactly the contract above.
+
+### Optional demo helpers
+
+The demo page uses three read-only endpoints. They are not part of the required
+contract and never change `/ask`:
+
+- `GET /preview/table/{label}` returns the reconstructed header and rows for a
+  table, e.g. `/preview/table/Table A.1.1`.
+- `GET /preview/figure/{label}` returns the crop URL and caption for a figure.
+- `GET /figures/{filename}` serves the committed PNG crop.
+
 ## Quick start
 
 Requires Python 3.12 and a Gemini API key ([free tier](https://aistudio.google.com/apikey)).
@@ -99,14 +113,32 @@ production.
 
 Local runs leave `DEMO_PASSWORD` empty and stay open on `127.0.0.1`.
 
+## Demo page extras (bonus)
+
+`web/index.html` is still a thin client over `POST /ask`, but it adds three
+things for a reviewer:
+
+- **Source next to the answer.** When a source is a table or figure, the page
+  fetches its preview and shows the reconstructed table, or the cropped figure
+  image, beside the answer. The source row keeps a **View** button.
+- **Session history.** Every question in the current browser tab is kept in
+  memory in a collapsible list, with a **Clear** button. Reloading starts a new
+  session; nothing is stored server-side.
+- **Speed and model line.** The page displays the elapsed request time and the
+  answering model from the response headers, e.g. `2.04 s · gemini-3.5-flash`.
+
+These extras are optional: the API and the required JSON contract work without
+them.
+
 ## Tests
 
 ```powershell
 .venv\Scripts\python.exe -m pytest -q
 ```
 
-26 unit tests cover the calculator, table reconstruction, chunk integrity,
-the API contract, table/row resolution and the known-good numbers. The 27-question end-to-end suite is in
+31 unit tests cover the calculator, table reconstruction, chunk integrity,
+the API contract, source previews, citation normalization, table/row resolution
+and the known-good numbers. The 27-question end-to-end suite is in
 `data/questions.json` and is run with:
 
 ```powershell
@@ -168,21 +200,21 @@ data/
 scripts/
   evaluate.py        end-to-end evaluation
 web/index.html       demo page
-tests/               26 unit tests
+tests/               31 unit tests
 Dockerfile           reads $PORT; used by Render or Cloud Run
 render.yaml          free Render blueprint with secrets and limits
 ```
 
 ## Evaluation
 
-The 27-question suite has been run end-to-end five times. Runs A, B and D each
+The 27-question suite has been run end-to-end seven times. Runs A, B and D each
 failed one question: P2, then C2, then B2. Row-level table chunks fixed P2;
 preferring the whole table when a question names one fixed C2; promoting a named
-table and guaranteeing it in `sources` fixed B2. Runs C and E passed 27/27, and
-Run E — with no carried-over answers — is the committed
-`data/eval_results.md`. The suite covers 5 text, 5 table, 5 figure, 5
+table and guaranteeing it in `sources` fixed B2. Runs C, E, F and G passed 27/27;
+Run G — with no carried-over answers on the final 429-chunk index — is the
+committed `data/eval_results.md`. The suite covers 5 text, 5 table, 5 figure, 5
 calculation, 5 not-in-book and 2 false-premise questions. Details, including the
-seven mistakes made while building this, are in [TEST_REPORT.md](TEST_REPORT.md).
+eight mistakes made while building this, are in [TEST_REPORT.md](TEST_REPORT.md).
 
 ## Limitations
 

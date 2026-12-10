@@ -108,6 +108,19 @@ page_35.png  9B4BD004097A86B0362F177CBF7D95023E9168B38DB8941525843F1E4400EC68
 page_47.png  4564618E8BF5D48633E946D53D7D4D779791C7B97C5EC3CB9E745AEDD7C58357
 ```
 
+## Bonus UI evidence
+
+The optional demo page was checked in the in-app browser at 1280 px. These
+screenshots show the source preview beside the answer:
+
+- `demo_table_view.png` — Table A.1.1, 5 columns and 8 rows; the two `slow`
+  cells are visible. The line under the answer reports `2.69 s`,
+  `gemini-3.5-flash` and `hybrid` retrieval.
+- `demo_figure_view.png` — Figure 7.1.1; the decision-tree crop renders beside
+  the answer, and both questions are present in the in-tab history.
+
+The screenshots are illustrative, not part of the required API evidence.
+
 ## Still needs a human
 
 - Listen to the demo narration and confirm it describes what is on screen.

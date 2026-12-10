@@ -11,7 +11,7 @@ Command:
 .venv\Scripts\python.exe -m pytest -q
 ```
 
-Result: **26 passed in 2.4s** (one deprecation warning from Starlette's test
+Result: **31 passed in 3.8s** (one deprecation warning from Starlette's test
 client; timings vary by a second or so).
 
 | Test | What it pins |
@@ -42,6 +42,11 @@ client; timings vary by a second or so).
 | `test_diversify_caps_row_chunks_per_table` | one table cannot fill the context and hide the model passage |
 | `test_named_table_is_always_a_source` | "According to Table 3.5.1" returns that table even if the answer cites prose; refusals stay empty |
 | `test_source_labels_are_table_figure_or_empty` | text/formula sources have an empty `label`; table/figure keep their number |
+| `test_ask_reports_speed_and_model_in_headers` | `/ask` adds `X-Response-Time-Ms`, `X-Model` and `X-Retrieval-Mode` without changing the JSON |
+| `test_table_preview_returns_the_real_cells` | `/preview/table/Table A.1.1` returns 8 rows and the two `slow` cells |
+| `test_figure_preview_serves_the_cropped_png` | `/preview/figure/Figure 7.1.1` points at a real, valid PNG |
+| `test_unknown_preview_is_404` | unknown table, figure and image names are 404, not stack traces |
+| `test_bare_citations_are_normalized_to_s_form` | `[1]` is rewritten to `[S1]` before sources are mapped |
 
 ## 2. End-to-end evaluation
 
@@ -239,7 +244,40 @@ The table and figure pass was performed by the AI agent at the candidate's
 request. The candidate is reviewing the committed evidence before submission
 and should not describe it as personal verification until then.
 
-## 4. Seven real mistakes, with causes
+## 4. Demo page and bonus checks
+
+The optional web page was exercised in a real browser (the in-app Chromium,
+1280 px wide) against the live local server. Two screenshots are committed as
+evidence:
+
+- `data/verification/demo_table_view.png` — "Which algorithms scale poorly to
+  big data?" The answer cites Table A.1.1, the preview beside it renders all
+  5 columns and 8 rows with the two `slow` cells, and the meta line reads
+  `2.69 s · gemini-3.5-flash · retrieval hybrid`.
+- `data/verification/demo_figure_view.png` — the Figure 7.1.1 loan question.
+  The decision-tree crop loads beside the answer (`naturalWidth` 1156 px),
+  with its caption and page 33.
+
+Additional checks:
+
+- **Session history.** Both questions appear in the in-tab history; **Clear**
+  empties it and hides the section. History lives in JavaScript only, so it
+  disappears on reload and is never sent to the server.
+- **Speed line.** The displayed time comes from `X-Response-Time-Ms`; the
+  model and `retrieval hybrid` come from `X-Model` and `X-Retrieval-Mode`.
+  The JSON body is unchanged.
+- **Previews as API.** `GET /preview/table/Table A.1.1` → 200 with the 8 rows;
+  `GET /preview/figure/Figure 7.1.1` → 200 with `/figures/fig_7_1_1.png`;
+  the PNG is 27,130 bytes and starts with the PNG signature. Unknown names
+  return 404.
+- **Citation normalization.** One live generated answer used `[1]` instead of
+  `[S1]`. The server now rewrites bare `[n]` to `[Sn]` before mapping, so a
+  citation always resolves to the passage the model actually used.
+
+These extras are deliberately separated from the required contract: a reviewer
+can test `POST /ask` with `curl` and never touch the page.
+
+## 5. Eight real mistakes, with causes
 
 ### Mistake 1 — trusting `pdfplumber` on a table with no rules
 
@@ -380,20 +418,39 @@ from 439 to 429, and the index was rebuilt. Added
 fitted model show?" now quotes the whole example and cites page 16. The final
 full run (G) passed 27/27 with the 429-chunk index.
 
+### Mistake 8 — the model sometimes cited `[1]` instead of `[S1]`
+
+**Symptom.** While testing the bonus page, a live Figure 7.1.1 answer cited
+`[1]` four times. The UI styles `[S1]`, and `cited_sources` only maps
+`[S1]`-style markers, so the answer looked uncited and the sources fell back to
+the first retrieved passage instead of the passage the model meant.
+
+**Cause.** The prompt asks for `[S1]`, and most runs comply, but Gemini
+occasionally emits a plain `[1]`. Nothing normalized the two forms, so behavior
+silently depended on the model's formatting.
+
+**Fix.** `normalize_citations` rewrites bare `[n]` to `[Sn]` before refusal
+detection and source mapping. Added
+`test_bare_citations_are_normalized_to_s_form`. The JSON contract is unchanged;
+only the answer text becomes consistent.
+
+**Evidence.** The same figure question now returns `[S1]` citations on repeated
+runs, and the source is Figure 7.1.1, page 33.
+
 Two smaller mistakes are worth recording: figure captions that wrapped onto a
 second line lost the continuation (fixed by absorbing caption lines until the
 body font returns), and the first embedding build burst through the 100
 texts/minute quota (fixed with 30-text batches, a 20-second pause and partial
 saves).
 
-## 5. Limitations of this evaluation
+## 6. Limitations of this evaluation
 
 - The checker verifies refusal, source type/page and a few required terms. It
   does not prove that every sentence is supported by the source; that needs a
   human or a stronger entailment check.
 - LLM answers vary between runs even at temperature 0.1. A question that passes
   once can fail on a different sample.
-- The free tier moves between models when quota runs out. The committed Run E
+- The free tier moves between models when quota runs out. The committed Run G
   answers came from `gemini-3.5-flash-lite` because the primary model's daily
   quota was exhausted; arithmetic and threshold refusals record `python` or no
   model. Earlier runs used a mix of `gemini-3.5-flash` and the lite fallback.
@@ -402,7 +459,7 @@ saves).
 - The Dockerfile was not built because Docker is not installed on the build
   machine; the local venv path is the tested one.
 
-## 6. How to reproduce
+## 7. How to reproduce
 
 ```powershell
 # unit tests
