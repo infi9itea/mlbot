@@ -66,6 +66,49 @@ def test_missing_index_is_a_503_not_a_500(monkeypatch):
     assert "Index unavailable" in response.json()["detail"]
 
 
+def test_ask_reports_speed_and_model_in_headers():
+    response = client.post("/ask", json={"question": "What is 15% of 240?"})
+    assert response.status_code == 200
+    assert response.json()["answer"] == "15% of 240 is 36."
+    assert response.headers["X-Model"] == "python"
+    assert response.headers["X-Response-Time-Ms"].isdigit()
+    assert response.headers["X-Retrieval-Mode"]
+
+
+def test_table_preview_returns_the_real_cells():
+    response = client.get("/preview/table/Table A.1.1")
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["label"] == "Table A.1.1"
+    assert payload["page"] == 47
+    assert payload["header"][0] == "Algorithm"
+    slow = {
+        row[0]: row[3]
+        for row in payload["rows"]
+        if row[0] in {"k-nearest neighbours", "Kernel SVM"}
+    }
+    assert slow == {"k-nearest neighbours": "slow", "Kernel SVM": "slow"}
+
+
+def test_figure_preview_serves_the_cropped_png():
+    response = client.get("/preview/figure/Figure 7.1.1")
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["page"] == 33
+    assert payload["image_url"] == "/figures/fig_7_1_1.png"
+
+    image = client.get(payload["image_url"])
+    assert image.status_code == 200
+    assert image.headers["content-type"] == "image/png"
+    assert image.content[:8] == b"\x89PNG\r\n\x1a\n"
+
+
+def test_unknown_preview_is_404():
+    assert client.get("/preview/table/Table 99.9.9").status_code == 404
+    assert client.get("/preview/figure/Figure 99.9.9").status_code == 404
+    assert client.get("/figures/not-a-real-figure.png").status_code == 404
+
+
 def test_demo_password_protects_ui_and_api(monkeypatch):
     import base64
 

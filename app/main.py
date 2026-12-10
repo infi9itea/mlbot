@@ -5,9 +5,13 @@ from __future__ import annotations
 import base64
 import json
 import secrets
+import time
+from functools import lru_cache
+from pathlib import Path
 from typing import Literal
+from urllib.parse import quote
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
@@ -29,6 +33,7 @@ app.add_middleware(
     allow_origins=["*"],
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["X-Response-Time-Ms", "X-Model", "X-Retrieval-Mode"],
 )
 
 limiter = RateLimiter()
@@ -115,8 +120,28 @@ def health() -> dict:
     return {"status": "ok" if meta else "index-missing", "index": meta}
 
 
+@lru_cache(maxsize=1)
+def _extracted_catalog() -> tuple[dict[str, dict], dict[str, dict], dict[str, Path]]:
+    if not settings.extracted_path.exists():
+        return {}, {}, {}
+    data = json.loads(settings.extracted_path.read_text(encoding="utf-8"))
+    tables = {t["label"].lower(): t for t in data.get("tables", []) if t.get("label")}
+    figures = {f["label"].lower(): f for f in data.get("figures", []) if f.get("label")}
+    figure_files: dict[str, Path] = {}
+    figures_dir = (settings.data_dir / "figures").resolve()
+    for fig in figures.values():
+        rel = fig.get("image", "")
+        if not rel:
+            continue
+        candidate = (ROOT / rel).resolve()
+        if candidate.is_relative_to(figures_dir) and candidate.exists():
+            figure_files[candidate.name] = candidate
+    return tables, figures, figure_files
+
+
 @app.post("/ask", response_model=AskResponse)
-async def ask(request: AskRequest) -> AskResponse:
+async def ask(request: AskRequest, response: Response) -> AskResponse:
+    started = time.perf_counter()
     try:
         result = await run_in_threadpool(answer, request.question)
     except GeminiError as exc:
@@ -127,7 +152,55 @@ async def ask(request: AskRequest) -> AskResponse:
         raise HTTPException(
             status_code=503, detail=f"Index unavailable: {exc}"
         ) from exc
+    elapsed_ms = int(round((time.perf_counter() - started) * 1000))
+    response.headers["X-Response-Time-Ms"] = str(elapsed_ms)
+    response.headers["X-Model"] = result.model or (
+        "python" if result.used_calculator else "threshold"
+    )
+    response.headers["X-Retrieval-Mode"] = result.retrieval_mode
     return AskResponse(**result.as_response())
+
+
+@app.get("/preview/table/{label}", include_in_schema=False)
+def preview_table(label: str) -> dict:
+    tables, _, _ = _extracted_catalog()
+    table = tables.get(label.strip().lower())
+    if not table:
+        raise HTTPException(status_code=404, detail=f"Unknown table: {label}")
+    return {
+        "label": table["label"],
+        "section": table["section"],
+        "page": table["page"],
+        "caption": table["caption"],
+        "header": table["header"],
+        "rows": table["rows"],
+    }
+
+
+@app.get("/preview/figure/{label}", include_in_schema=False)
+def preview_figure(label: str) -> dict:
+    _, figures, figure_files = _extracted_catalog()
+    figure = figures.get(label.strip().lower())
+    if not figure:
+        raise HTTPException(status_code=404, detail=f"Unknown figure: {label}")
+    filename = Path(figure.get("image", "")).name
+    image_url = f"/figures/{quote(filename)}" if filename in figure_files else ""
+    return {
+        "label": figure["label"],
+        "section": figure["section"],
+        "page": figure["page"],
+        "caption": figure["caption"],
+        "image_url": image_url,
+    }
+
+
+@app.get("/figures/{filename}", include_in_schema=False)
+def figure_image(filename: str) -> FileResponse:
+    _, _, figure_files = _extracted_catalog()
+    path = figure_files.get(filename)
+    if not path:
+        raise HTTPException(status_code=404, detail="Figure image not found")
+    return FileResponse(path, media_type="image/png")
 
 
 @app.get("/", include_in_schema=False)
