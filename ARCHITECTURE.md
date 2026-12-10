@@ -210,7 +210,11 @@ Handlers run only when `is_calculation_request()` sees a clear calculation
 request, so "total number of tables" and "why 70/15/15" fall through to normal
 retrieval. `normalise()` strips digit-grouping commas before any handler parses
 numbers, and a table aggregate requires the question to name a table so a
-retrieved example cannot answer an unrelated question.
+retrieved example cannot answer an unrelated question. A bare expression must
+be the whole question (`fullmatch` on "what is <expression>?"), so a page range
+or a "70/15/15 split" is not read as subtraction. List patterns accept repeated
+filler words, and a list mixing `100,200` with `300` asks for clarification
+instead of guessing which commas are thousands separators.
 
 ## 6. Model fallback
 

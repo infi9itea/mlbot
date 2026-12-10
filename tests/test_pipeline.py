@@ -144,6 +144,41 @@ def test_calculator_ignores_counting_and_why_questions():
     assert calculate("Why does the book split data 70/15/15?", []) is None
 
 
+def test_calculator_ignores_ranges_and_split_references():
+    assert calculate("What is discussed on pages 3-5?", []) is None
+    assert calculate("What is the typical range for k, 5-10?", []) is None
+    assert calculate("What is the 70/15/15 split used for?", []) is None
+
+
+def test_ambiguous_list_commas_ask_for_clarification():
+    result = calculate("What is the sum of 100,200 and 300?", [])
+    assert result is not None and result.value is None
+    assert "ambiguous" in result.answer
+
+
+def test_list_stat_allows_repeated_filler_words():
+    result = calculate("What is the mean of the numbers 2, 4 and 6?", [])
+    assert result is not None and result.value == 4
+
+
+def test_house_cost_question_is_not_blocked_by_how_many():
+    chunk = {
+        "type": "text",
+        "label": "3.2 Fitting by Least Squares",
+        "page": 16,
+        "section": "3.2 Fitting by Least Squares",
+        "text": (
+            "It learns an intercept of 40, a weight of 2.1 on area in square metres, "
+            "and a weight of \u22121.5 on age in years."
+        ),
+    }
+    result = calculate(
+        "How many thousand dollars would a 120 m2 house that is 10 years old cost?",
+        [chunk],
+    )
+    assert result is not None and abs(result.value - 277) < 1e-9
+
+
 def test_calculator_strips_thousands_separators():
     result = calculate("What is 15 percent of 1,200?", [])
     assert result is not None and abs(result.value - 180) < 1e-9

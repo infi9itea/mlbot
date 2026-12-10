@@ -1,6 +1,6 @@
 # Evaluation run
 
-- Date: 2026-12-09T05:47:17+00:00
+- Date: 2026-12-10T06:02:51+00:00
 - Scope: full suite
 - Model configured: `gemini-3.5-flash` (fallback `gemini-3.5-flash-lite`)
 - Chunks: 429
@@ -17,20 +17,20 @@
 
 | ID | Category | Result | Model | Sources | Answer |
 |---|---|---|---|---|---|
-| T1 | text | PASS | gemini-3.5-flash-lite |  p16 (text) | A model overfits when it learns the noise and accidental quirks of its particular training sample along with the real pattern [S1]. As a result, it performs very well on the tra... |
-| T2 | text | PASS | gemini-3.5-flash-lite |  p17 (text) | The bias–variance trade-off is the principle stating that a model’s expected error on new data consists of bias, variance, and irreducible noise [S1]. Making a model more flexib... |
-| T3 | text | PASS | gemini-3.5-flash-lite |  p24 (text) | Cross-validation is a technique that divides the training data into $k$ equal parts called folds [S1]. The model is trained $k$ times, holding out a different fold for evaluatio... |
+| T1 | text | PASS | gemini-3.5-flash-lite |  p16 (text) | A model overfits when it learns the noise and accidental quirks of its particular training sample along with the real pattern [S1]. It performs very well on the training data bu... |
+| T2 | text | PASS | gemini-3.5-flash-lite |  p17 (text);  p19 (text) | The bias–variance trade-off is the principle stating that a model’s expected error on new data consists of bias, variance, and irreducible noise [S1]. Making a model more flexib... |
+| T3 | text | PASS | gemini-3.5-flash-lite |  p24 (text);  p28 (text) | Cross-validation divides the training data into $k$ equal parts called folds [S1]. The model is trained $k$ times, holding out a different fold for evaluation each time while tr... |
 | T4 | text | PASS | gemini-3.5-flash-lite |  p8 (text) | A parameter is an internal setting of a model whose value is learned automatically from the training data, such as the weights of a linear model or the split points of a decisio... |
-| T5 | text | PASS | gemini-3.5-flash-lite |  p6 (text); Table 1.3.1 p7 (table) | Supervised learning is learning from labelled data where the algorithm sees examples together with their correct targets, learning a mapping from features to targets that can be... |
+| T5 | text | PASS | gemini-3.5-flash-lite |  p6 (text); Table 1.3.1 p7 (table) | Supervised learning is learning from labelled data, where the algorithm sees examples together with their correct targets and learns a mapping from features to targets that can ... |
 | B1 | table | PASS | gemini-3.5-flash-lite | Table A.1.1 p47 (table) | According to Table A.1.1, the algorithms that scale slowly (or poorly) to big data are k-nearest neighbours and Kernel SVM [S1]. |
-| B2 | table | PASS | gemini-3.5-flash-lite | Table 3.5.1 p18 (table) | According to Table 3.5.1, ridge regression does not set weights exactly to zero [S1, S3]. |
+| B2 | table | PASS | gemini-3.5-flash-lite | Table 3.5.1 p18 (table) | According to Table 3.5.1, ridge regression does not set weights exactly to zero [S1]. |
 | B3 | table | PASS | gemini-3.5-flash-lite | Table 5.5.1 p28 (table) | In Table 5.5.1, low training error together with high validation error indicates overfitting (high variance) [S1]. |
 | B4 | table | PASS | gemini-3.5-flash-lite | Table 6.1.1 p30 (table) | According to Table 6.1.1, the cosine distance measure is used for documents, word and image embeddings [S1, S2]. |
-| B5 | table | PASS | gemini-3.5-flash-lite | Table 7.2.1 p35 (table) | Based on Table 7.2.1, bagging/random forest and gradient boosting compare as follows:  - **How learners are trained**: Bagging/random forest trains learners independently and in... |
-| F1 | figure | PASS | gemini-3.5-flash-lite | Figure 7.1.1 p33 (figure) | Based on Figure 7.1.1, the root node evaluates if income is above 40k [S1]. For an income of 30k (which is 'no'), the tree splits to a secondary decision node asking 'Has guaran... |
-| F2 | figure | PASS | gemini-3.5-flash-lite | Figure 7.1.1 p33 (figure) | Based on Figure 7.1.1, the root decision evaluates 'Income above 40k?'. Since 50k is 'yes', the tree then evaluates 'Debt ratio above 0.45?'. Because a debt ratio of 0.5 is abov... |
-| F3 | figure | PASS | gemini-3.5-flash-lite | Figure 6.1.1 p29 (figure) | Figure 6.1.1 shows that for $k = 1$, the decision boundaries are complex and jagged, which overfits the training noise [S1]. For $k = 75$, the decision boundary is oversmoothed,... |
-| F4 | figure | PASS | gemini-3.5-flash-lite | Figure 3.2.1 p16 (figure) | Figure 3.2.1 illustrates a linear regression model fitted to 30 noisy data points, with a fitted linear equation of $\hat{y} = 1.91x + 3.43$ [S1]. The horizontal axis represents... |
+| B5 | table | PASS | gemini-3.5-flash-lite | Table 7.2.1 p35 (table) | Based on Table 7.2.1, bagging (or random forest) and gradient boosting differ in the following ways: - **How learners are trained**: Bagging trains learners independently in par... |
+| F1 | figure | PASS | gemini-3.5-flash-lite | Figure 7.1.1 p33 (figure) | Based on Figure 7.1.1, the root node evaluates 'Income above 40k?' [S1]. Since the applicant has an income of 30k (which is 'no'), the tree splits to the secondary decision node... |
+| F2 | figure | PASS | gemini-3.5-flash-lite | Figure 7.1.1 p33 (figure) | Based on Figure 7.1.1, the root decision node asks if income is above 40k [S1]. Since the income is 50k (yes), the tree evaluates whether the debt ratio is above 0.45 [S1]. Beca... |
+| F3 | figure | PASS | gemini-3.5-flash-lite | Figure 6.1.1 p29 (figure) | Figure 6.1.1 shows that for $k = 1$, the decision boundaries are complex and jagged, which overfits the training noise [S1]. For $k = 75$, the boundary is oversmoothed, which le... |
+| F4 | figure | PASS | gemini-3.5-flash-lite | Figure 3.2.1 p16 (figure) | Figure 3.2.1 shows a least-squares line fitted to 30 noisy observations, illustrating a linear regression model [S1]. The horizontal axis represents Feature x (ranging from 0 to... |
 | F5 | figure | PASS | gemini-3.5-flash-lite | Figure 5.3.1 p27 (figure) | Figure 5.3.1 compares two machine learning classifiers evaluated on identical test data using ROC curves [S1]. |
 | C1 | calculation | PASS | python |  p16 (text) | Using the model in 3.2 Fitting by Least Squares (price in thousands of dollars): 40 + 2.1 * 70 - 1.5 * 5 = 179.5, i.e. $179,500. |
 | C2 | calculation | PASS | python | Table 1.2.1 p6 (table) | The average of the "Price ($1000)" column in Table 1.2.1 is 274.6 (from [210.0, 345.0, 190.0, 360.0, 268.0]). |

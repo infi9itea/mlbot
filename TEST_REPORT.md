@@ -1,6 +1,6 @@
 # Test report
 
-Date of this report: 9 December 2026. Target: `POST /ask` over the 48-page
+Date of this report: 10 December 2026. Target: `POST /ask` over the 48-page
 *Machine Learning Essentials*.
 
 ## 1. Unit tests
@@ -11,7 +11,7 @@ Command:
 .venv\Scripts\python.exe -m pytest -q
 ```
 
-Result: **41 passed in 3.1s** (one deprecation warning from Starlette's test
+Result: **45 passed in 2.8s** (one deprecation warning from Starlette's test
 client; timings vary by a second or so).
 
 | Test | What it pins |
@@ -57,6 +57,10 @@ client; timings vary by a second or so).
 | `test_table_aggregate_needs_a_named_table` | a retrieved example table cannot answer an unqualified London price question |
 | `test_citation_normalization_leaves_ambiguous_numbers_alone` | `[0, 1]`, mixed `[S#]`/`[n]` and unknown source numbers are not rewritten |
 | `test_uncited_answer_gets_no_sources` | an uncited answer does not borrow the top retrieved passage |
+| `test_calculator_ignores_ranges_and_split_references` | `3-5`, `5-10` and `70/15/15` in prose are not subtraction or division |
+| `test_ambiguous_list_commas_ask_for_clarification` | `100,200 and 300` asks instead of guessing thousands versus two values |
+| `test_list_stat_allows_repeated_filler_words` | "mean of the numbers 2, 4 and 6" computes from Python |
+| `test_house_cost_question_is_not_blocked_by_how_many` | "how many thousand dollars ... cost" reaches the house-price handler |
 
 ## 2. End-to-end evaluation
 
@@ -201,35 +205,30 @@ table vanished from `sources`. Promotion plus `ensure_named_source` fixed it
 **Runs F and G — final.** Run F re-verified the full suite after enforcing empty
 `label` on text/formula sources and rejecting blank questions (27/27). Run G
 re-verified the full suite on the 429-chunk index after merging `Worked Example:`
-headings with their bodies (27/27). The committed `data/eval_results.md` is Run
-G; its header reads "Scope: full suite" and "Chunks: 429".
+headings with their bodies (27/27). Both were on 8–9 December 2026.
 
 ### Final result
 
-`data/eval_results.md` (27/27) includes the per-question model, sources and
-answer excerpt. In Run G (9 December 2026, 429 chunks), all 20 generated answers
-came from `gemini-3.5-flash-lite` because the `gemini-3.5-flash` daily quota was
-already exhausted; the five calculator questions record `python`, and the two
-threshold refusals (`N1`, `N3`) record no model. The Groq fallback was configured
-for this run but was not needed.
+The committed `data/eval_results.md` is a fresh full run from 10 December 2026,
+after the calculator and citation fixes: **27/27 passed**, with no carried-over
+answers, 429 chunks and hybrid retrieval. It includes the per-question model,
+sources and answer excerpt. The five calculator questions record `python`; the
+out-of-book refusals record no model. The Groq fallback was available but not
+needed.
 
 ### Untuned generalization set (20 questions)
 
 `data/tricky_questions.json` is a second set written after the first review. It
-was not adjusted against its own failures. It was run once on 10 December 2026
-with hybrid retrieval; `data/tricky_results.md` is the untouched evidence.
+was not adjusted against its own failures. X01–X05 are that reviewer's examples;
+the other 15 were unseen. The committed `data/tricky_results.md` is a fresh run
+from 10 December 2026 after the latest calculator fixes: **19/20 passed**.
 
-Result: **18/20 passed**, with six refusals as expected for the out-of-book
-cases. The two failures:
-
-- `X06` — "What does the fitted model predict for a 90 m2 house?" refused. The
-  calculator gate matched `predicted` but not `predict`, so the incomplete
-  question went to the model instead of asking for the age. Fixed afterwards in
-  `calc.py` and checked directly; the question and its check were not changed.
-- `X19` — "Explain overfitting to a beginner using the book's wording" returned
-  a correct, grounded answer (page 16, `[S3]`) that says "overfits" rather than
-  the exact keyword "overfitting". This is a false negative in the keyword
-  grader, not a wrong answer.
+The only failure is `X19` — "Explain overfitting to a beginner using the book's
+wording" returns a correct, grounded answer (page 16, `[S3]`) that says
+"overfits" rather than the exact keyword "overfitting". This is a false negative
+in the keyword grader, not a wrong answer. An earlier run also failed `X06`
+because the gate matched `predicted` but not `predict`; that was fixed in
+`calc.py` and the question and check were left unchanged.
 
 This is a better estimate of generalization than 27/27 on a set that was used
 to fix failures. It is still not a measured accuracy figure: the checks are
@@ -493,10 +492,11 @@ saves).
   human or a stronger entailment check.
 - LLM answers vary between runs even at temperature 0.1. A question that passes
   once can fail on a different sample.
-- The free tier moves between models when quota runs out. The committed Run G
-  answers came from `gemini-3.5-flash-lite` because the primary model's daily
-  quota was exhausted; arithmetic and threshold refusals record `python` or no
-  model. Earlier runs used a mix of `gemini-3.5-flash` and the lite fallback.
+- The free tier moves between models when quota runs out. The committed 10
+  December answers came from `gemini-3.5-flash-lite` because the primary model's
+  daily quota was exhausted; arithmetic and threshold refusals record `python`
+  or no model. Earlier runs used a mix of `gemini-3.5-flash` and the lite
+  fallback.
 - The test set is small and written by the same people who built the system.
   It is a regression suite, not a benchmark.
 - The Dockerfile was not built because Docker is not installed on the build

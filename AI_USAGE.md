@@ -160,6 +160,19 @@ These are real failures from the build, not hypotheticals. More detail is in
     predict for a 90 m2 house?" refused because the calculator gate matched
     `predicted` but not `predict`. The 20-question set is kept unchanged as
     evidence; the gate now accepts both forms, and the fix was checked directly.
+18. **"What is" became a subtraction operator.** "What is discussed on pages
+    3-5?" returned `-2` and "What is the typical range for k, 5-10?" returned
+    `-5`. Bare expressions now have to be the whole question, via `fullmatch`,
+    rather than a substring anywhere in it.
+19. **Thousands stripping was too blunt.** "What is the sum of 100,200 and
+    300?" became `100,500`. An ambiguous mix of grouped and ungrouped numbers
+    now asks for clarification; `1,000 and 3,000` still computes.
+20. **Only one filler word was allowed.** "What is the mean of the numbers 2, 4
+    and 6?" fell through to a model that is forbidden to do arithmetic. The
+    list pattern now allows repeated filler words.
+21. **"How many" blocked a valid cost question.** removing it from the gate let
+    "how many thousand dollars would a 120 m2 house that is 10 years old cost?"
+    reach the calculator.
 
 ## What the AI did *not* do
 

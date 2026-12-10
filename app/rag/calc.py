@@ -44,29 +44,31 @@ AGGREGATES = {
 # a request to add 3 and 4.
 LIST_STAT_RE = re.compile(
     r"\b(mean|average|avg|sum|total|median|max|maximum|min|minimum)\b"
-    r"(?:\s+(?:of|the|value|values|number|numbers))?"
+    r"(?:\s+(?:of|the|a|an|value|values|numbers?|given|listed|following|provided))*"
     r"\s*(?:is\s+)?"
     r"((?:-?\d+(?:\.\d+)?\s*[,;]\s*){1,}-?\d+(?:\.\d+)?)",
+    re.I,
+)
+EXPRESSION_QUESTION_RE = re.compile(
+    r"^(?:(?:what is|what's|calculate|compute|evaluate|result of|value of)\s+)?"
+    r"(" + NUMBER + r"(?:\s*[+\-*/^]\s*" + NUMBER + r")+)"
+    r"\s*(?:please)?\??\.?$",
     re.I,
 )
 
 CALC_WORDS_RE = re.compile(
     r"\b(calculate|compute|evaluate|what is|what's|how much|mean|average|avg|"
     r"sum|total|median|maximum|minimum|mse|rmse|percent|percentage|sigmoid|"
-    r"predict|predicted|prediction|price)\b",
+    r"predict|predicted|prediction|price|cost|costs)\b",
     re.I,
 )
 NON_CALC_WORDS_RE = re.compile(
-    r"\b(why|explain|describe|compare|number of|count of|how many)\b", re.I
+    r"\b(why|explain|describe|compare|number of|count of)\b", re.I
 )
 BARE_EXPRESSION_RE = re.compile(
     r"(?<![\w.])-?\d+(?:\.\d+)?\s*[+\-*/^]\s*-?\d+(?:\.\d+)?(?![\w.])"
 )
 EXPLICIT_TABLE_RE = re.compile(r"\btable\s+[A-Za-z]?\d+(?:\.\d+)*\b", re.I)
-EXPRESSION_VERB_RE = re.compile(
-    r"\b(calculate|compute|evaluate|what is|what's|result of|value of|equals?)\b",
-    re.I,
-)
 
 
 def is_calculation_request(question: str) -> bool:
@@ -128,6 +130,24 @@ def median(values: list[float]) -> float:
     if len(ordered) % 2:
         return ordered[middle]
     return (ordered[middle - 1] + ordered[middle]) / 2
+
+
+def has_ambiguous_commas(question: str) -> bool:
+    """True when a list mixes digit-grouped and ungrouped numbers.
+
+    "100,200 and 300" could be two values or three; "1,000 and 3,000" is
+    consistently grouped and is not ambiguous.
+    """
+    text = question.replace(" and ", ", ")
+    if not re.search(r"(?<=\d),(?=\d{3}(?:[^\d]|$))", text):
+        return False
+    tokens = [
+        t.rstrip(",")
+        for t in re.findall(r"(?<![\w.])-?\d[\d,]*(?:\.\d+)?", text)
+    ]
+    grouped = [t for t in tokens if re.fullmatch(r"-?\d{1,3}(?:,\d{3})+", t)]
+    plain = [t for t in tokens if re.fullmatch(r"-?\d+(?:\.\d+)?", t)]
+    return bool(grouped and plain)
 
 
 # --- safe arithmetic -----------------------------------------------------
@@ -271,6 +291,15 @@ def list_stat(question: str) -> CalcResult | None:
     match = LIST_STAT_RE.search(normalise(question).replace(" and ", ", "))
     if not match:
         return None
+    if has_ambiguous_commas(question):
+        return CalcResult(
+            answer=(
+                "The commas in that list are ambiguous: they could be thousands "
+                "separators or separate values. Please clarify the numbers."
+            ),
+            expression="",
+            value=None,
+        )
     op = AGGREGATES[match.group(1).lower()]
     values = parse_numbers(match.group(2))
     if len(values) < 2:
@@ -379,16 +408,10 @@ def sigmoid(question: str) -> CalcResult | None:
 
 
 def expression(question: str) -> CalcResult | None:
-    text = normalise(question)
-    match = re.search(
-        r"(?<![\w.])(" + NUMBER + r"(?:\s*[+\-*/^]\s*" + NUMBER + r")+)(?![\w.])",
-        text,
-    )
+    match = EXPRESSION_QUESTION_RE.fullmatch(normalise(question))
     if not match:
         return None
     expr = match.group(1).replace(",", "")
-    if not EXPRESSION_VERB_RE.search(text):
-        return None
     try:
         value = evaluate(expr)
     except (ValueError, ZeroDivisionError, SyntaxError):

@@ -3,7 +3,7 @@
     "id": "T1",
     "category": "text",
     "question": "What is overfitting?",
-    "answer": "A model overfits when it learns the noise and accidental quirks of its particular training sample along with the real pattern [S1]. As a result, it performs very well on the training data but noticeably worse on new data [S1].",
+    "answer": "A model overfits when it learns the noise and accidental quirks of its particular training sample along with the real pattern [S1]. It performs very well on the training data but noticeably worse on new data [S1].",
     "sources": [
       {
         "section": "3.3 Flexibility, Underfitting and Overfitting",
@@ -15,7 +15,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 17.79,
+    "latency_s": 17.67,
     "passed": true,
     "notes": []
   },
@@ -23,11 +23,17 @@
     "id": "T2",
     "category": "text",
     "question": "What is the bias-variance trade-off?",
-    "answer": "The bias–variance trade-off is the principle stating that a model’s expected error on new data consists of bias, variance, and irreducible noise [S1]. Making a model more flexible usually lowers bias while raising variance [S1]. The best model is found at the level of complexity where their combined error is smallest [S1].",
+    "answer": "The bias–variance trade-off is the principle stating that a model’s expected error on new data consists of bias, variance, and irreducible noise [S1]. Making a model more flexible usually lowers bias while raising variance [S1], whereas too little flexibility underfits and too much overfits [S2]. The best model is found at the level of complexity where their combined error is minimized [S1].",
     "sources": [
       {
         "section": "3.4 The Bias–Variance Trade-off",
         "page": 17,
+        "type": "text",
+        "label": ""
+      },
+      {
+        "section": "3.6 Measuring Regression Quality",
+        "page": 19,
         "type": "text",
         "label": ""
       }
@@ -35,7 +41,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 18.06,
+    "latency_s": 17.14,
     "passed": true,
     "notes": []
   },
@@ -43,11 +49,17 @@
     "id": "T3",
     "category": "text",
     "question": "What is cross-validation?",
-    "answer": "Cross-validation is a technique that divides the training data into $k$ equal parts called folds [S1]. The model is trained $k$ times, holding out a different fold for evaluation each time while training on the rest, and the $k$ scores are then averaged to provide a reliable performance estimate [S1].",
+    "answer": "Cross-validation divides the training data into $k$ equal parts called folds [S1]. The model is trained $k$ times, holding out a different fold for evaluation each time while training on the rest, and the resulting $k$ scores are averaged to provide a reliable performance estimate [S1]. It should be used when data are limited [S2].",
     "sources": [
       {
         "section": "5.2 Cross-Validation",
         "page": 24,
+        "type": "text",
+        "label": ""
+      },
+      {
+        "section": "5.5 Diagnosing Problems",
+        "page": 28,
         "type": "text",
         "label": ""
       }
@@ -55,7 +67,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 17.88,
+    "latency_s": 17.09,
     "passed": true,
     "notes": []
   },
@@ -75,7 +87,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 17.35,
+    "latency_s": 16.82,
     "passed": true,
     "notes": []
   },
@@ -83,7 +95,7 @@
     "id": "T5",
     "category": "text",
     "question": "What is supervised learning?",
-    "answer": "Supervised learning is learning from labelled data where the algorithm sees examples together with their correct targets, learning a mapping from features to targets that can be applied to new, unlabelled cases [S1]. Its typical goal is to predict labels for new cases [S2].",
+    "answer": "Supervised learning is learning from labelled data, where the algorithm sees examples together with their correct targets and learns a mapping from features to targets that can be applied to new, unlabelled cases [S1]. Its typical goal is to predict labels for new cases, using training signals of inputs with correct labels [S2]. Example algorithms include linear and logistic regression, trees, SVM, and neural networks [S2].",
     "sources": [
       {
         "section": "1.3 Types of Learning",
@@ -101,7 +113,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 18.51,
+    "latency_s": 16.89,
     "passed": true,
     "notes": []
   },
@@ -121,7 +133,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 21.09,
+    "latency_s": 16.91,
     "passed": true,
     "notes": []
   },
@@ -129,7 +141,7 @@
     "id": "B2",
     "category": "table",
     "question": "According to Table 3.5.1, does ridge regression set weights exactly to zero?",
-    "answer": "According to Table 3.5.1, ridge regression does not set weights exactly to zero [S1, S3].",
+    "answer": "According to Table 3.5.1, ridge regression does not set weights exactly to zero [S1].",
     "sources": [
       {
         "section": "3.5 Regularisation",
@@ -141,7 +153,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 17.1,
+    "latency_s": 17.71,
     "passed": true,
     "notes": []
   },
@@ -161,7 +173,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 17.32,
+    "latency_s": 16.99,
     "passed": true,
     "notes": []
   },
@@ -181,7 +193,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 16.65,
+    "latency_s": 16.77,
     "passed": true,
     "notes": []
   },
@@ -189,7 +201,7 @@
     "id": "B5",
     "category": "table",
     "question": "Compare bagging and boosting using Table 7.2.1.",
-    "answer": "Based on Table 7.2.1, bagging/random forest and gradient boosting compare as follows:\n\n- **How learners are trained**: Bagging/random forest trains learners independently and in parallel, whereas gradient boosting trains them one after another [S1].\n- **Typical base learner**: Bagging/random forest uses deep trees, while gradient boosting uses shallow trees [S1].\n- **Mainly reduces**: Bagging/random forest mainly reduces variance, whereas gradient boosting mainly reduces bias [S1, S2].\n- **Risk of overfitting**: Bagging/random forest has a low risk, while gradient boosting has a higher risk and needs early stopping [S1, S3].\n- **Key settings**: Bagging/random forest uses the number of trees and features per split, while gradient boosting uses the number of trees, depth, and learning rate [S1].",
+    "answer": "Based on Table 7.2.1, bagging (or random forest) and gradient boosting differ in the following ways:\n- **How learners are trained**: Bagging trains learners independently in parallel, whereas gradient boosting trains them one after another [S1].\n- **Typical base learner**: Bagging uses deep trees, while gradient boosting uses shallow trees [S1].\n- **Mainly reduces**: Bagging reduces variance, whereas gradient boosting reduces bias [S1, S2].\n- **Risk of overfitting**: Bagging has a low risk of overfitting, whereas gradient boosting has a higher risk and needs early stopping [S1, S3].\n- **Key settings**: Bagging relies on the number of trees and features per split, while gradient boosting uses the number of trees, depth, and learning rate [S1].",
     "sources": [
       {
         "section": "7.2 Ensemble Methods",
@@ -201,7 +213,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 17.83,
+    "latency_s": 17.42,
     "passed": true,
     "notes": []
   },
@@ -209,7 +221,7 @@
     "id": "F1",
     "category": "figure",
     "question": "In Figure 7.1.1, an applicant has income of 30k and a guarantor. Should the loan be approved or rejected?",
-    "answer": "Based on Figure 7.1.1, the root node evaluates if income is above 40k [S1]. For an income of 30k (which is 'no'), the tree splits to a secondary decision node asking 'Has guarantor?' [S1]. Since the applicant has a guarantor ('yes'), the outcome at the leaf node is 'Approve' [S1].",
+    "answer": "Based on Figure 7.1.1, the root node evaluates 'Income above 40k?' [S1]. Since the applicant has an income of 30k (which is 'no'), the tree splits to the secondary decision node asking 'Has guarantor?' [S1]. With a guarantor (evaluating to 'yes'), the leaf node outcome is 'Approve' [S1].",
     "sources": [
       {
         "section": "7.1 Decision Trees",
@@ -221,7 +233,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 17.46,
+    "latency_s": 16.51,
     "passed": true,
     "notes": []
   },
@@ -229,7 +241,7 @@
     "id": "F2",
     "category": "figure",
     "question": "In Figure 7.1.1, an applicant has income of 50k and a debt ratio of 0.5. Should the loan be approved or rejected?",
-    "answer": "Based on Figure 7.1.1, the root decision evaluates 'Income above 40k?'. Since 50k is 'yes', the tree then evaluates 'Debt ratio above 0.45?'. Because a debt ratio of 0.5 is above 0.45 ('yes'), the outcome is 'Reject'.",
+    "answer": "Based on Figure 7.1.1, the root decision node asks if income is above 40k [S1]. Since the income is 50k (yes), the tree evaluates whether the debt ratio is above 0.45 [S1]. Because the debt ratio is 0.5 (yes), the resulting outcome is 'Reject' [S1].",
     "sources": [
       {
         "section": "7.1 Decision Trees",
@@ -241,7 +253,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 17.9,
+    "latency_s": 16.98,
     "passed": true,
     "notes": []
   },
@@ -249,7 +261,7 @@
     "id": "F3",
     "category": "figure",
     "question": "What does Figure 6.1.1 show about k = 1 and k = 75?",
-    "answer": "Figure 6.1.1 shows that for $k = 1$, the decision boundaries are complex and jagged, which overfits the training noise [S1]. For $k = 75$, the decision boundary is oversmoothed, leading to underfitting [S1].",
+    "answer": "Figure 6.1.1 shows that for $k = 1$, the decision boundaries are complex and jagged, which overfits the training noise [S1]. For $k = 75$, the boundary is oversmoothed, which leads to underfitting [S1].",
     "sources": [
       {
         "section": "6.1 k-Nearest Neighbours",
@@ -261,7 +273,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 17.43,
+    "latency_s": 17.32,
     "passed": true,
     "notes": []
   },
@@ -269,7 +281,7 @@
     "id": "F4",
     "category": "figure",
     "question": "What does Figure 3.2.1 show?",
-    "answer": "Figure 3.2.1 illustrates a linear regression model fitted to 30 noisy data points, with a fitted linear equation of $\\hat{y} = 1.91x + 3.43$ [S1]. The horizontal axis represents Feature $x$ (ranging from 0 to 10) and the vertical axis represents Target $y$ (ranging from 5 to 25) [S1]. Blue circular markers show the observations, while a solid orange line shows the fitted linear equation [S1]. Vertical dotted gray line segments connect each observed data point to the regression line to highlight the residuals or prediction errors [S1].",
+    "answer": "Figure 3.2.1 shows a least-squares line fitted to 30 noisy observations, illustrating a linear regression model [S1]. The horizontal axis represents Feature x (ranging from 0 to 10), and the vertical axis represents Target y (ranging from 5 to 25) [S1]. Blue circular markers denote the observations, while a solid orange line shows the fitted linear equation, $\\hat{y} = 1.91x + 3.43$ [S1]. Vertical dotted gray line segments connect each observed data point to the regression line, highlighting residuals or prediction errors [S1]. The main takeaway is how ordinary least-squares minimizes these vertical residual distances to find the optimal linear trend line [S1].",
     "sources": [
       {
         "section": "3.2 Fitting by Least Squares",
@@ -281,7 +293,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 17.76,
+    "latency_s": 16.66,
     "passed": true,
     "notes": []
   },
@@ -301,7 +313,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 17.66,
+    "latency_s": 16.66,
     "passed": true,
     "notes": []
   },
@@ -321,7 +333,7 @@
     "model": "python",
     "retrieval_mode": "hybrid",
     "used_calculator": true,
-    "latency_s": 0.84,
+    "latency_s": 0.8,
     "passed": true,
     "notes": []
   },
@@ -341,7 +353,7 @@
     "model": "python",
     "retrieval_mode": "hybrid",
     "used_calculator": true,
-    "latency_s": 0.51,
+    "latency_s": 0.81,
     "passed": true,
     "notes": []
   },
@@ -361,7 +373,7 @@
     "model": "python",
     "retrieval_mode": "hybrid",
     "used_calculator": true,
-    "latency_s": 0.84,
+    "latency_s": 0.86,
     "passed": true,
     "notes": []
   },
@@ -374,7 +386,7 @@
     "model": "python",
     "retrieval_mode": "hybrid",
     "used_calculator": true,
-    "latency_s": 0.51,
+    "latency_s": 0.84,
     "passed": true,
     "notes": []
   },
@@ -387,7 +399,7 @@
     "model": "python",
     "retrieval_mode": "hybrid",
     "used_calculator": true,
-    "latency_s": 0.5,
+    "latency_s": 0.53,
     "passed": true,
     "notes": []
   },
@@ -400,7 +412,7 @@
     "model": "",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 0.85,
+    "latency_s": 0.86,
     "passed": true,
     "notes": []
   },
@@ -413,7 +425,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 17.02,
+    "latency_s": 16.97,
     "passed": true,
     "notes": []
   },
@@ -426,7 +438,7 @@
     "model": "",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 0.85,
+    "latency_s": 0.54,
     "passed": true,
     "notes": []
   },
@@ -439,7 +451,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 17.74,
+    "latency_s": 16.35,
     "passed": true,
     "notes": []
   },
@@ -452,7 +464,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 17.58,
+    "latency_s": 16.8,
     "passed": true,
     "notes": []
   },
@@ -472,7 +484,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 23.41,
+    "latency_s": 17.39,
     "passed": true,
     "notes": []
   },
@@ -492,7 +504,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 17.35,
+    "latency_s": 17.38,
     "passed": true,
     "notes": []
   }

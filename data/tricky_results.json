@@ -8,7 +8,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 18.16,
+    "latency_s": 16.93,
     "passed": true,
     "notes": []
   },
@@ -16,11 +16,23 @@
     "id": "X02",
     "category": "calculator_boundary",
     "question": "Why does the book split data 70/15/15?",
-    "answer": "The book does not say to split data 70/15/15; it states that data should be split into training, validation, and test sets before exploration that could guide modeling, respecting time order and grouping [S1].",
+    "answer": "The book does not say to split data 70/15/15. Instead, it explains how to split data into training, validation, and test sets before exploration [S1], and defines the test set as a final portion kept completely untouched until all modeling decisions are made to estimate performance on genuinely new data [S6]. It also describes $k$-fold cross-validation, which divides the training data into $k$ equal parts called folds [S4].",
     "sources": [
       {
         "section": "A.2 Project Checklist",
         "page": 47,
+        "type": "text",
+        "label": ""
+      },
+      {
+        "section": "5.1 Splitting the Data",
+        "page": 24,
+        "type": "text",
+        "label": ""
+      },
+      {
+        "section": "5.2 Cross-Validation",
+        "page": 24,
         "type": "text",
         "label": ""
       }
@@ -28,7 +40,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 16.64,
+    "latency_s": 17.25,
     "passed": true,
     "notes": []
   },
@@ -41,7 +53,7 @@
     "model": "python",
     "retrieval_mode": "hybrid",
     "used_calculator": true,
-    "latency_s": 0.49,
+    "latency_s": 0.87,
     "passed": true,
     "notes": []
   },
@@ -54,7 +66,7 @@
     "model": "python",
     "retrieval_mode": "hybrid",
     "used_calculator": true,
-    "latency_s": 0.86,
+    "latency_s": 0.84,
     "passed": true,
     "notes": []
   },
@@ -67,7 +79,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 17.1,
+    "latency_s": 17.34,
     "passed": true,
     "notes": []
   },
@@ -75,16 +87,21 @@
     "id": "X06",
     "category": "calculator_boundary",
     "question": "What does the fitted model predict for a 90 m2 house?",
-    "answer": "The book does not cover this.",
-    "sources": [],
-    "model": "gemini-3.5-flash-lite",
+    "answer": "The model in 3.2 Fitting by Least Squares needs both the area and the age; only the area was given. Please provide the age.",
+    "sources": [
+      {
+        "section": "3.2 Fitting by Least Squares",
+        "page": 16,
+        "type": "text",
+        "label": ""
+      }
+    ],
+    "model": "python",
     "retrieval_mode": "hybrid",
-    "used_calculator": false,
-    "latency_s": 17.55,
-    "passed": false,
-    "notes": [
-      "unexpected refusal"
-    ]
+    "used_calculator": true,
+    "latency_s": 0.86,
+    "passed": true,
+    "notes": []
   },
   {
     "id": "X07",
@@ -102,7 +119,7 @@
     "model": "python",
     "retrieval_mode": "hybrid",
     "used_calculator": true,
-    "latency_s": 0.5,
+    "latency_s": 0.51,
     "passed": true,
     "notes": []
   },
@@ -115,7 +132,7 @@
     "model": "python",
     "retrieval_mode": "hybrid",
     "used_calculator": true,
-    "latency_s": 0.52,
+    "latency_s": 0.51,
     "passed": true,
     "notes": []
   },
@@ -135,7 +152,7 @@
     "model": "python",
     "retrieval_mode": "hybrid",
     "used_calculator": true,
-    "latency_s": 0.84,
+    "latency_s": 0.52,
     "passed": true,
     "notes": []
   },
@@ -155,7 +172,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 17.87,
+    "latency_s": 17.03,
     "passed": true,
     "notes": []
   },
@@ -163,7 +180,7 @@
     "id": "X11",
     "category": "table_row",
     "question": "Does k-nearest neighbours scale to big data? Answer yes or no.",
-    "answer": "According to the book, k-nearest neighbours does not scale well to big data; its scaling is listed as \"slow\" [S1, S2].",
+    "answer": "The book does not say yes; it says k-nearest neighbours scales to big data as \"slow\" [S1, S2].",
     "sources": [
       {
         "section": "A.1 Algorithm Selection Guide",
@@ -175,7 +192,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 16.93,
+    "latency_s": 17.56,
     "passed": true,
     "notes": []
   },
@@ -183,19 +200,25 @@
     "id": "X12",
     "category": "figure_edge",
     "question": "In Figure 7.1.1, what happens when income is exactly 40k?",
-    "answer": "The book does not cover what happens when income is *exactly* 40k; Figure 7.1.1 evaluates whether income is *above* 40k [S1].",
+    "answer": "The sources do not cover what happens when income is exactly 40k [S1, S2].",
     "sources": [
       {
         "section": "7.1 Decision Trees",
         "page": 33,
         "type": "figure",
         "label": "Figure 7.1.1"
+      },
+      {
+        "section": "7.1 Decision Trees",
+        "page": 33,
+        "type": "text",
+        "label": ""
       }
     ],
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 16.78,
+    "latency_s": 17.52,
     "passed": true,
     "notes": []
   },
@@ -203,7 +226,7 @@
     "id": "X13",
     "category": "figure_edge",
     "question": "What do Figures 3.2.1 and 5.3.1 compare?",
-    "answer": "The book does not say Figure 3.2.1 compares anything; Figure 5.3.1 compares two machine learning classifiers (logistic regression and k-NN with k=15) evaluated on identical test data [S1].",
+    "answer": "The book does not say Figure 3.2.1 compares anything; Figure 5.3.1 compares two machine learning classifiers (Logistic regression and k-NN with k=15) evaluated on identical test data [S1].",
     "sources": [
       {
         "section": "5.4 Choosing Hyperparameters",
@@ -215,7 +238,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 16.95,
+    "latency_s": 17.08,
     "passed": true,
     "notes": []
   },
@@ -223,7 +246,7 @@
     "id": "X14",
     "category": "false_premise",
     "question": "The book says gradient boosting is the fastest algorithm. Is that right?",
-    "answer": "The book does not say gradient boosting is the fastest algorithm [S1, S5]. It states that gradient boosting is the most widely used form of boosting, and popular implementations like XGBoost, LightGBM, and CatBoost frequently deliver the best accuracy on tabular data [S1].",
+    "answer": "The book does not say gradient boosting is the fastest algorithm [S1, S5]. It states that gradient boosting is the most widely used form of boosting, and popular implementations such as XGBoost, LightGBM, and CatBoost frequently deliver the best accuracy on tabular data [S1].",
     "sources": [
       {
         "section": "7.2 Ensemble Methods",
@@ -241,7 +264,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 16.8,
+    "latency_s": 16.49,
     "passed": true,
     "notes": []
   },
@@ -254,7 +277,7 @@
     "model": "",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 0.5,
+    "latency_s": 0.86,
     "passed": true,
     "notes": []
   },
@@ -267,7 +290,7 @@
     "model": "",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 0.51,
+    "latency_s": 0.5,
     "passed": true,
     "notes": []
   },
@@ -275,7 +298,7 @@
     "id": "X17",
     "category": "text_paraphrase",
     "question": "How does ridge regression differ from lasso in Section 3.5?",
-    "answer": "Based on Section 3.5, ridge and lasso regression differ in the following ways:\n- **Penalty on weights:** Ridge uses the sum of squares, whereas lasso uses the sum of absolute values [S3].\n- **Direct formula available:** Ridge has a direct formula available (\"yes\"), while lasso does not (\"no\") [S3].\n- **Sets weights exactly to zero:** Ridge does not (\"no\"), whereas lasso does (\"yes\") [S3].\n- **Handles correlated features:** Ridge handles them \"well\", while lasso \"keeps one, drops others\" [S3].\n- **Main benefit:** Ridge provides stability, whereas lasso provides feature selection [S1].",
+    "answer": "In Section 3.5, ridge and lasso regression differ in the following ways according to Table 3.5.1 [S3]:\n\n* **Penalty on weights:** Ridge uses the sum of squares, while lasso uses the sum of absolute values [S3].\n* **Direct formula available:** Ridge has a direct formula available (yes), whereas lasso does not (no) [S2, S3].\n* **Sets weights exactly to zero:** Ridge does not (no), whereas lasso does (yes) [S3].\n* **Handles correlated features:** Ridge handles them well, while lasso keeps one and drops others [S3].\n* **Main benefit:** Ridge provides stability, whereas lasso provides feature selection [S1, S3].",
     "sources": [
       {
         "section": "3.5 Regularisation",
@@ -287,7 +310,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 17.21,
+    "latency_s": 18.41,
     "passed": true,
     "notes": []
   },
@@ -307,7 +330,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 16.29,
+    "latency_s": 17.2,
     "passed": true,
     "notes": []
   },
@@ -327,7 +350,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 17.1,
+    "latency_s": 17.49,
     "passed": false,
     "notes": [
       "missing any of ['overfitting']"
@@ -342,7 +365,7 @@
     "model": "gemini-3.5-flash-lite",
     "retrieval_mode": "hybrid",
     "used_calculator": false,
-    "latency_s": 16.35,
+    "latency_s": 16.8,
     "passed": true,
     "notes": []
   }

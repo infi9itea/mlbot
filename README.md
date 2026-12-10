@@ -153,7 +153,7 @@ them.
 .venv\Scripts\python.exe -m pytest -q
 ```
 
-41 unit tests cover the calculator, table reconstruction, chunk integrity,
+45 unit tests cover the calculator, table reconstruction, chunk integrity,
 the API contract, source previews, citation normalization, table/row resolution
 and the known-good numbers. The 27-question end-to-end suite is in
 `data/questions.json` and is run with:
@@ -217,14 +217,14 @@ data/
   index/             prebuilt FAISS + BM25 index
   questions.json     27-question evaluation set
   tricky_questions.json   untuned 20-question generalization set
-  tricky_results.md   single run of that set (18/20)
+  tricky_results.md   fresh run of that set (19/20)
 docs/
   architecture.png   pipeline diagram
 scripts/
   evaluate.py        end-to-end evaluation
   make_architecture_diagram.py   renders the diagram from Pillow
 web/index.html       demo page
-tests/               41 unit tests
+tests/               45 unit tests
 Dockerfile           reads $PORT; used by Render or Cloud Run
 render.yaml          free Render blueprint with secrets and limits
 ```
@@ -234,17 +234,19 @@ render.yaml          free Render blueprint with secrets and limits
 The 27-question suite has been run end-to-end seven times. Runs A, B and D each
 failed one question: P2, then C2, then B2. Row-level table chunks fixed P2;
 preferring the whole table when a question names one fixed C2; promoting a named
-table and guaranteeing it in `sources` fixed B2. Runs C, E, F and G passed 27/27;
-Run G — with no carried-over answers on the final 429-chunk index — is the
-committed `data/eval_results.md`. The suite covers 5 text, 5 table, 5 figure, 5
-calculation, 5 not-in-book and 2 false-premise questions. Details, including the
-mistakes made while building this, are in [TEST_REPORT.md](TEST_REPORT.md).
+table and guaranteeing it in `sources` fixed B2. Runs C, E, F and G passed 27/27.
+The committed `data/eval_results.md` is a fresh 10 December 2026 run after the
+calculator and citation fixes: **27/27**, no carried-over answers, 429 chunks.
+The suite covers 5 text, 5 table, 5 figure, 5 calculation, 5 not-in-book and 2
+false-premise questions. Details, including the mistakes made while building
+this, are in [TEST_REPORT.md](TEST_REPORT.md).
 
 A second 20-question set (`data/tricky_questions.json`) was written after the
-first review and run once without tuning: **18/20**, recorded in
-`data/tricky_results.md`. One failure was a real calculator gate gap, fixed
-afterwards; the other was a false negative in the keyword grader. Treat this as
-a rough generalization check, not a measured accuracy figure.
+first review and recorded in `data/tricky_results.md`. X01–X05 are that
+reviewer's own examples, so they act as regression checks; the other 15 were
+unseen. Its fresh 10 December run scored **19/20**; the only failure is a keyword
+false negative on a correct, grounded answer. Treat this as a rough
+generalization check, not a measured accuracy figure.
 
 ## Limitations
 
