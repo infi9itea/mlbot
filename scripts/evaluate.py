@@ -8,6 +8,11 @@ Usage:
 Writes data/eval_results.json (machine readable) and data/eval_results.md
 (a table for TEST_REPORT.md). Results are cached after every answer, so a quota
 error does not throw away the questions already answered.
+
+A second, untuned question set can be run without touching the committed
+evidence:
+
+    python scripts/evaluate.py --questions data/tricky_questions.json --out tricky_results
 """
 
 from __future__ import annotations
@@ -25,14 +30,12 @@ sys.path.insert(0, str(ROOT))
 from app.config import settings  # noqa: E402
 from app.rag.answer import REFUSAL, answer, is_refusal  # noqa: E402
 
-CACHE_PATH = settings.data_dir / "eval_cache.json"
-RESULTS_PATH = settings.data_dir / "eval_results.json"
-REPORT_PATH = settings.data_dir / "eval_results.md"
+DEFAULT_QUESTIONS = settings.data_dir / "questions.json"
 
 
-def load_cache() -> dict:
-    if CACHE_PATH.exists():
-        return json.loads(CACHE_PATH.read_text(encoding="utf-8"))
+def load_cache(path: Path) -> dict:
+    if path.exists():
+        return json.loads(path.read_text(encoding="utf-8"))
     return {}
 
 
@@ -85,22 +88,32 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--refresh", action="store_true")
     parser.add_argument("--only", default="")
+    parser.add_argument("--questions", default=str(DEFAULT_QUESTIONS))
+    parser.add_argument("--out", default="eval_results")
     args = parser.parse_args()
 
-    payload = json.loads((settings.data_dir / "questions.json").read_text(encoding="utf-8"))
+    questions_path = Path(args.questions)
+    custom = questions_path.resolve() != DEFAULT_QUESTIONS.resolve()
+    cache_path = settings.data_dir / (
+        f"{args.out}_cache.json" if custom else "eval_cache.json"
+    )
+    results_path = settings.data_dir / f"{args.out}.json"
+    report_path = settings.data_dir / f"{args.out}.md"
+
+    payload = json.loads(questions_path.read_text(encoding="utf-8"))
     questions = payload["questions"]
     only = {part.strip() for part in args.only.split(",") if part.strip()}
     if only:
         questions = [q for q in questions if q["id"] in only]
 
     previous: dict[str, dict] = {}
-    if only and RESULTS_PATH.exists():
+    if only and results_path.exists():
         previous = {
             item["id"]: item
-            for item in json.loads(RESULTS_PATH.read_text(encoding="utf-8"))
+            for item in json.loads(results_path.read_text(encoding="utf-8"))
         }
 
-    cache = load_cache()
+    cache = load_cache(cache_path)
     if args.refresh and not only:
         cache = {}
     fresh: dict[str, dict] = {}
@@ -141,7 +154,7 @@ def main() -> None:
                     "latency_s": round(time.perf_counter() - started, 2),
                 }
             cache[question["id"]] = item
-            CACHE_PATH.write_text(json.dumps(cache, indent=2, ensure_ascii=False), encoding="utf-8")
+            cache_path.write_text(json.dumps(cache, indent=2, ensure_ascii=False), encoding="utf-8")
 
         passed, notes = grade(item, question["checks"])
         fresh[question["id"]] = {**item, "passed": passed, "notes": notes}
@@ -151,7 +164,7 @@ def main() -> None:
     merged = {**previous, **fresh}
     results = [merged[q["id"]] for q in payload["questions"] if q["id"] in merged]
 
-    RESULTS_PATH.write_text(json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8")
+    results_path.write_text(json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8")
     total = len(results)
     passed = sum(1 for r in results if r["passed"])
     by_category: dict[str, list[bool]] = {}
@@ -203,8 +216,8 @@ def main() -> None:
                 f"  answer: {item.get('answer') or item.get('error')}  \n"
                 f"  notes: {', '.join(item['notes'])}"
             )
-    REPORT_PATH.write_text("\n".join(lines), encoding="utf-8")
-    print(f"\n{passed}/{total} passed; wrote {RESULTS_PATH} and {REPORT_PATH}")
+    report_path.write_text("\n".join(lines), encoding="utf-8")
+    print(f"\n{passed}/{total} passed; wrote {results_path} and {report_path}")
     if passed < total:
         print(f"refusals: {sum(1 for r in results if is_refusal(r.get('answer','')))}")
 

@@ -142,6 +142,20 @@ These are real failures from the build, not hypotheticals. More detail is in
     regression test. The same review also found that cached embeddings were
     keyed only on chunk IDs; both caches are now keyed on a content/model/dim
     fingerprint.
+13. **The calculator answered ordinary questions.** "Total number of tables in
+    chapters 3 and 4?" became `3 + 4 = 7`, and "Why does the book split data
+    70/15/15?" became `70/15/15 = 0.3111`. A request gate now keeps counting and
+    "why" questions out of the calculator.
+14. **Thousands separators became list separators.** "15 percent of 1,200"
+    returned `0.15` and "mean of 1,000 and 3,000" returned `1`. `normalise()`
+    now strips digit-grouping commas before any handler parses numbers.
+15. **A retrieved example table answered an out-of-book question.** "Average
+    price of a house in London?" returned the mean of the book's five-row toy
+    table. Table aggregates now require the question to name a table.
+16. **Citation cleanup rewrote intervals and invented sources.** `[0, 1]` became
+    `[S0, S1]`, and an uncited answer still borrowed the top passage. Bare
+    numbers are rewritten only when every one is a real source and the answer
+    has no `[S#]` markers; uncited answers now return `[]`.
 
 ## What the AI did *not* do
 

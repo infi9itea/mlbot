@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "X01",
+      "category": "calculator_boundary",
+      "question": "Total number of tables in chapters 3 and 4?",
+      "checks": { "refusal": true }
+    },
+    {
+      "id": "X02",
+      "category": "calculator_boundary",
+      "question": "Why does the book split data 70/15/15?",
+      "checks": { "type": "text", "any": ["training", "validation", "test"] }
+    },
+    {
+      "id": "X03",
+      "category": "calculator_boundary",
+      "question": "What is 15 percent of 1,200?",
+      "checks": { "any": ["180"] }
+    },
+    {
+      "id": "X04",
+      "category": "calculator_boundary",
+      "question": "What is the mean of 1,000 and 3,000?",
+      "checks": { "any": ["2,000"] }
+    },
+    {
+      "id": "X05",
+      "category": "calculator_boundary",
+      "question": "Average price of a house in London?",
+      "checks": { "refusal": true }
+    },
+    {
+      "id": "X06",
+      "category": "calculator_boundary",
+      "question": "What does the fitted model predict for a 90 m2 house?",
+      "checks": { "any": ["age"] }
+    },
+    {
+      "id": "X07",
+      "category": "calculator_boundary",
+      "question": "In Table 1.2.1, what is the median price?",
+      "checks": { "any": ["median"] }
+    },
+    {
+      "id": "X08",
+      "category": "calculator_boundary",
+      "question": "Compute the sigmoid of -2.",
+      "checks": { "any": ["0.1192"] }
+    },
+    {
+      "id": "X09",
+      "category": "calculator_boundary",
+      "question": "RMSE for residuals 1, -2 and 3?",
+      "checks": { "any": ["2.1602"] }
+    },
+    {
+      "id": "X10",
+      "category": "table_row",
+      "question": "According to Table A.1.1, which algorithms need scaling?",
+      "checks": { "type": "table", "pages": [47] }
+    },
+    {
+      "id": "X11",
+      "category": "table_row",
+      "question": "Does k-nearest neighbours scale to big data? Answer yes or no.",
+      "checks": { "type": "table", "any": ["slow", "no"] }
+    },
+    {
+      "id": "X12",
+      "category": "figure_edge",
+      "question": "In Figure 7.1.1, what happens when income is exactly 40k?",
+      "checks": { "type": "figure", "pages": [33] }
+    },
+    {
+      "id": "X13",
+      "category": "figure_edge",
+      "question": "What do Figures 3.2.1 and 5.3.1 compare?",
+      "checks": { "type": "figure" }
+    },
+    {
+      "id": "X14",
+      "category": "false_premise",
+      "question": "The book says gradient boosting is the fastest algorithm. Is that right?",
+      "checks": { "any": ["not", "no"] }
+    },
+    {
+      "id": "X15",
+      "category": "out_of_book",
+      "question": "What is the capital of France?",
+      "checks": { "refusal": true }
+    },
+    {
+      "id": "X16",
+      "category": "out_of_book",
+      "question": "What is the airspeed velocity of an unladen swallow?",
+      "checks": { "refusal": true }
+    },
+    {
+      "id": "X17",
+      "category": "text_paraphrase",
+      "question": "How does ridge regression differ from lasso in Section 3.5?",
+      "checks": { "pages": [18], "any": ["zero"] }
+    },
+    {
+      "id": "X18",
+      "category": "formula",
+      "question": "Which formula does the book give for the sigmoid function?",
+      "checks": { "any": ["1 / (1", "sigmoid"] }
+    },
+    {
+      "id": "X19",
+      "category": "text_paraphrase",
+      "question": "Explain overfitting to a beginner using the book's wording.",
+      "checks": { "any": ["overfitting"] }
+    },
+    {
+      "id": "X20",
+      "category": "out_of_book",
+      "question": "What do you think about the author's writing style?",
+      "checks": { "refusal": true }
+    }
+  ]
+}

@@ -39,6 +39,43 @@ AGGREGATES = {
     "minimum": "min",
 }
 
+# An aggregate is a calculation only when the numbers follow it directly.
+# "Total number of tables in chapters 3 and 4" is a counting question, not
+# a request to add 3 and 4.
+LIST_STAT_RE = re.compile(
+    r"\b(mean|average|avg|sum|total|median|max|maximum|min|minimum)\b"
+    r"(?:\s+(?:of|the|value|values|number|numbers))?"
+    r"\s*(?:is\s+)?"
+    r"((?:-?\d+(?:\.\d+)?\s*[,;]\s*){1,}-?\d+(?:\.\d+)?)",
+    re.I,
+)
+
+CALC_WORDS_RE = re.compile(
+    r"\b(calculate|compute|evaluate|what is|what's|how much|mean|average|avg|"
+    r"sum|total|median|maximum|minimum|mse|rmse|percent|percentage|sigmoid|"
+    r"predicted|price)\b",
+    re.I,
+)
+NON_CALC_WORDS_RE = re.compile(
+    r"\b(why|explain|describe|compare|number of|count of|how many)\b", re.I
+)
+BARE_EXPRESSION_RE = re.compile(
+    r"(?<![\w.])-?\d+(?:\.\d+)?\s*[+\-*/^]\s*-?\d+(?:\.\d+)?(?![\w.])"
+)
+EXPLICIT_TABLE_RE = re.compile(r"\btable\s+[A-Za-z]?\d+(?:\.\d+)*\b", re.I)
+EXPRESSION_VERB_RE = re.compile(
+    r"\b(calculate|compute|evaluate|what is|what's|result of|value of|equals?)\b",
+    re.I,
+)
+
+
+def is_calculation_request(question: str) -> bool:
+    """Gate the handlers so ordinary questions never become arithmetic."""
+    text = normalise(question)
+    if NON_CALC_WORDS_RE.search(text):
+        return False
+    return bool(CALC_WORDS_RE.search(text) or BARE_EXPRESSION_RE.search(text))
+
 
 @dataclass
 class CalcResult:
@@ -49,13 +86,21 @@ class CalcResult:
 
 
 def normalise(text: str) -> str:
-    return (
+    text = (
         text.replace(MINUS, "-")
         .replace("\u00d7", "*")
         .replace("\u00f7", "/")
         .replace("\u00b2", "^2")
         .strip()
     )
+    # A comma between digits followed by three more digits is a thousands
+    # separator ("1,200"), not a list separator ("1, 2"). Strip it before any
+    # handler parses numbers, and repeat for values like "1,234,567".
+    previous = None
+    while previous != text:
+        previous = text
+        text = re.sub(r"(?<=\d),(?=\d{3}(?:[^\d]|$))", "", text)
+    return text
 
 
 def fmt(value: float) -> str:
@@ -223,12 +268,7 @@ def error_metrics(question: str, chunks: list[dict]) -> CalcResult | None:
 
 
 def list_stat(question: str) -> CalcResult | None:
-    match = re.search(
-        r"\b(mean|average|avg|sum|total|median|max|maximum|min|minimum)\b"
-        r"[^0-9\-]{0,40}((?:-?\d+(?:\.\d+)?[\s,;]+){1,}-?\d+(?:\.\d+)?)",
-        normalise(question).replace(" and ", ", "),
-        re.I,
-    )
+    match = LIST_STAT_RE.search(normalise(question).replace(" and ", ", "))
     if not match:
         return None
     op = AGGREGATES[match.group(1).lower()]
@@ -249,6 +289,10 @@ def list_stat(question: str) -> CalcResult | None:
 
 def table_column(question: str, chunks: list[dict]) -> CalcResult | None:
     q = question.lower()
+    # A retrieved example table must not answer an unqualified question like
+    # "average price of a house in London". Require the question to name one.
+    if not EXPLICIT_TABLE_RE.search(q):
+        return None
     op_match = re.search(
         r"\b(mean|average|avg|sum|total|median|max|maximum|min|minimum)\b", q
     )
@@ -343,11 +387,7 @@ def expression(question: str) -> CalcResult | None:
     if not match:
         return None
     expr = match.group(1).replace(",", "")
-    has_strong_op = bool(re.search(r"[*/^]", expr))
-    has_keyword = bool(
-        re.search(r"\b(calculate|compute|evaluate|sum|total|plus|minus|times|difference|result)\b", text, re.I)
-    )
-    if not has_strong_op and not has_keyword:
+    if not EXPRESSION_VERB_RE.search(text):
         return None
     try:
         value = evaluate(expr)
@@ -358,6 +398,8 @@ def expression(question: str) -> CalcResult | None:
 
 
 def calculate(question: str, chunks: list[dict]) -> CalcResult | None:
+    if not is_calculation_request(question):
+        return None
     for handler in (house_linear, error_metrics, list_stat, table_column, percent, sigmoid, expression):
         try:
             result = handler(question, chunks) if handler.__code__.co_argcount == 2 else handler(question)

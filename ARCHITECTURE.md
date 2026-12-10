@@ -169,9 +169,11 @@ Thinking is disabled because the thoughts are billed as output and were
 truncating short answers in testing.
 
 **Sources are not "top 6".** The response parser walks the answer for `[Sn]`
-markers and maps only those back to chunks, deduplicated. If a grounded answer
-contains no marker, the top passage is attached rather than returning an
-unsourced answer. For refusals, sources are always `[]`.
+markers and maps only those back to chunks, deduplicated. An answer with no
+citation returns `[]` rather than borrowing a passage the model did not cite;
+guessing a source is worse than an empty list. Bare `[1]` markers are rewritten
+only when the answer has no `[S#]` markers and every number is a real source, so
+an interval like `[0, 1]` is left alone. For refusals, sources are always `[]`.
 
 **Refusal without a model call.** If no chunk is retrieved, or the best dense
 cosine is below 0.55 *and* BM25 found nothing, the service returns the refusal
@@ -203,6 +205,12 @@ A handler returns both the value and a ready sentence, plus the chunk it used
 house-price handler asks for a missing area or age instead of treating it as
 zero, and both median handlers share one rule that averages the two middle
 values for an even count.
+
+Handlers run only when `is_calculation_request()` sees a clear calculation
+request, so "total number of tables" and "why 70/15/15" fall through to normal
+retrieval. `normalise()` strips digit-grouping commas before any handler parses
+numbers, and a table aggregate requires the question to name a table so a
+retrieved example cannot answer an unrelated question.
 
 ## 6. Model fallback
 

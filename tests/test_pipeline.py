@@ -139,6 +139,36 @@ def test_house_model_needs_both_inputs():
     assert "179" not in age_only.answer
 
 
+def test_calculator_ignores_counting_and_why_questions():
+    assert calculate("Total number of tables in chapters 3 and 4?", []) is None
+    assert calculate("Why does the book split data 70/15/15?", []) is None
+
+
+def test_calculator_strips_thousands_separators():
+    result = calculate("What is 15 percent of 1,200?", [])
+    assert result is not None and abs(result.value - 180) < 1e-9
+    result = calculate("What is the mean of 1,000 and 3,000?", [])
+    assert result is not None and abs(result.value - 2000) < 1e-9
+
+
+def test_table_aggregate_needs_a_named_table():
+    chunk = {
+        "type": "table",
+        "label": "Table 1.2.1",
+        "page": 6,
+        "section": "1.2",
+        "text": (
+            "Table 1.2.1. Toy data.\n"
+            "| House | Price ($1000) |\n"
+            "|---|---|\n"
+            "| 1 | 210 |\n"
+            "| 2 | 345 |\n"
+        ),
+    }
+    assert calculate("Average price of a house in London?", [chunk]) is None
+    assert calculate("What is the mean price in Table 1.2.1?", [chunk]) is not None
+
+
 def test_embedding_cache_fingerprint_tracks_content_and_model():
     from app.rag.build_index import fingerprint
 
@@ -266,12 +296,27 @@ def test_source_labels_are_table_figure_or_empty():
 
 
 def test_bare_citations_are_normalized_to_s_form():
-    assert normalize_citations("Reject the loan [1], see also [S2].") == (
-        "Reject the loan [S1], see also [S2]."
-    )
-    assert normalize_citations("No citation here.") == "No citation here."
-    assert normalize_citations("[1][2]") == "[S1][S2]"
-    assert normalize_citations("Both apply [1, 3].") == "Both apply [S1, S3]."
+    valid = {1, 2, 3}
+    assert normalize_citations("Reject the loan [1].", valid) == "Reject the loan [S1]."
+    assert normalize_citations("No citation here.", valid) == "No citation here."
+    assert normalize_citations("[1][2]", valid) == "[S1][S2]"
+    assert normalize_citations("Both apply [1, 3].", valid) == "Both apply [S1, S3]."
+
+
+def test_citation_normalization_leaves_ambiguous_numbers_alone():
+    valid = {1, 2, 3}
+    # An interval is not a citation.
+    assert normalize_citations("A range [0, 1].", valid) == "A range [0, 1]."
+    # An answer that already uses [S#] is left untouched.
+    assert normalize_citations("See [S1] and [2].", valid) == "See [S1] and [2]."
+    # A number outside the retrieved chunks is not a real source.
+    assert normalize_citations("See [9].", valid) == "See [9]."
+
+
+def test_uncited_answer_gets_no_sources():
+    chunk = {"section": "1.2", "page": 6, "type": "text", "label": ""}
+    hits = [Retrieved(chunk=chunk, score=1.0, cosine=0.0, bm25=0.0)]
+    assert cited_sources("I cannot compute it reliably.", {}, hits) == []
 
 
 def test_grouped_citations_map_every_source():

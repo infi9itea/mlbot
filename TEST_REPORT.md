@@ -11,7 +11,7 @@ Command:
 .venv\Scripts\python.exe -m pytest -q
 ```
 
-Result: **36 passed in 3.8s** (one deprecation warning from Starlette's test
+Result: **41 passed in 3.1s** (one deprecation warning from Starlette's test
 client; timings vary by a second or so).
 
 | Test | What it pins |
@@ -52,6 +52,11 @@ client; timings vary by a second or so).
 | `test_list_stat_median_even_count` | the explicit-list median follows the same rule |
 | `test_house_model_needs_both_inputs` | no price is predicted with an unstated age or area of zero |
 | `test_embedding_cache_fingerprint_tracks_content_and_model` | edited text, model or dimension invalidates cached embeddings |
+| `test_calculator_ignores_counting_and_why_questions` | "total number of tables" and "why ... 70/15/15" do not become arithmetic |
+| `test_calculator_strips_thousands_separators` | `1,200` and `1,000 and 3,000` are parsed as thousands, not lists |
+| `test_table_aggregate_needs_a_named_table` | a retrieved example table cannot answer an unqualified London price question |
+| `test_citation_normalization_leaves_ambiguous_numbers_alone` | `[0, 1]`, mixed `[S#]`/`[n]` and unknown source numbers are not rewritten |
+| `test_uncited_answer_gets_no_sources` | an uncited answer does not borrow the top retrieved passage |
 
 ## 2. End-to-end evaluation
 
@@ -282,8 +287,9 @@ Additional checks:
   the PNG is 27,130 bytes and starts with the PNG signature. Unknown names
   return 404.
 - **Citation normalization.** One live generated answer used `[1]` instead of
-  `[S1]`. The server now rewrites bare `[n]` to `[Sn]` before mapping, so a
-  citation always resolves to the passage the model actually used.
+  `[S1]`. Bare `[n]` is rewritten only when the answer has no `[S#]` markers and
+  every number is a real source, so `[0, 1]` stays an interval. An answer with
+  no citation returns an empty `sources` list.
 
 These extras are deliberately separated from the required contract: a reviewer
 can test `POST /ask` with `curl` and never touch the page.
@@ -441,9 +447,13 @@ occasionally emits a plain `[1]`. Nothing normalized the two forms, so behavior
 silently depended on the model's formatting.
 
 **Fix.** `normalize_citations` rewrites bare `[n]` to `[Sn]` before refusal
-detection and source mapping. Added
-`test_bare_citations_are_normalized_to_s_form`. The JSON contract is unchanged;
-only the answer text becomes consistent.
+detection and source mapping. A later review found the first version too eager:
+it rewrote intervals such as `[0, 1]` and mixed `[S#]`/`[n]` answers. It now
+rewrites only when there are no `[S#]` markers and every number is a real
+source, and an uncited answer returns `[]` instead of borrowing the top
+passage. Added `test_bare_citations_are_normalized_to_s_form`,
+`test_citation_normalization_leaves_ambiguous_numbers_alone` and
+`test_uncited_answer_gets_no_sources`.
 
 **Evidence.** The same figure question now returns `[S1]` citations on repeated
 runs, and the source is Figure 7.1.1, page 33.

@@ -90,10 +90,6 @@ def cited_sources(answer: str, mapping: dict[str, dict], hits: list[Retrieved]) 
                 continue
             seen.add(marker)
             sources.append(source_dict(chunk))
-    if not sources and hits:
-        # A grounded answer with no citation is still better with its source than
-        # with none; attach the best passage rather than pretending it is unsourced.
-        sources.append(source_dict(hits[0].chunk))
     return sources
 
 
@@ -102,11 +98,20 @@ def is_refusal(text: str) -> bool:
     return cleaned.rstrip(".") == REFUSAL.rstrip(".")
 
 
-def normalize_citations(text: str) -> str:
-    """Rewrite bare ``[1]`` citations to the prompt's ``[S1]`` form."""
+def normalize_citations(text: str, valid_numbers: set[int] | None = None) -> str:
+    """Rewrite bare ``[1]`` citations only when they are unambiguous.
+
+    An answer that already uses ``[S#]`` is left untouched. So is an interval
+    like ``[0, 1]``, or a number that is not one of the chunks in context.
+    """
+
+    if valid_numbers is None or CITATION_RE.search(text):
+        return text
 
     def repl(match: re.Match[str]) -> str:
-        numbers = [part.strip() for part in match.group(1).split(",")]
+        numbers = [int(part.strip()) for part in match.group(1).split(",")]
+        if any(number not in valid_numbers for number in numbers):
+            return match.group(0)
         return "[" + ", ".join(f"S{number}" for number in numbers) + "]"
 
     return BARE_CITATION_RE.sub(repl, text)
@@ -174,7 +179,7 @@ def answer(question: str, k: int = 6) -> AnswerResult:
         temperature=0.1,
         max_tokens=600,
     )
-    text = normalize_citations(text.strip())
+    text = normalize_citations(text.strip(), set(range(1, len(hits) + 1)))
 
     if is_refusal(text):
         return AnswerResult(answer=REFUSAL, retrieval_mode=retriever.last_mode, model=model)
