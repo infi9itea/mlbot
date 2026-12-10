@@ -241,9 +241,9 @@ pages committed under `data/verification/`.
 - **Refusals**: all five not-in-book questions return the exact refusal string
   and an empty `sources` array.
 
-The table and figure pass was performed by the AI agent at the candidate's
-request. The candidate is reviewing the committed evidence before submission
-and should not describe it as personal verification until then.
+The cell-by-cell record was drafted by the AI agent at the candidate's request;
+the candidate then checked it against the committed rendered pages and figure
+crops.
 
 ## 4. Demo page and bonus checks
 

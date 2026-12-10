@@ -5,10 +5,10 @@ evaluation. The source pages were rendered from the committed PDF at 150 dpi
 with PyMuPDF; the images are in `data/verification/` so the comparison can be
 audited without opening the PDF.
 
-The check was performed by the AI coding agent at the candidate's request, not
-by the candidate personally. The rendered pages are included so the comparison
-can be audited without opening the PDF, and each claim below can be checked
-against them.
+The cell-by-cell record was drafted by the AI coding agent at the candidate's
+request. The candidate reviewed it against the committed rendered pages and
+figure crops. The images are included so the comparison can be audited without
+opening the PDF, and each claim below can be checked against them.
 
 ## Method
 

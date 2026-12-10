@@ -29,13 +29,12 @@ The book itself is the only external content in the repository.
   they can be checked against the source.
 - **The table and figure verification pass.** The agent rendered pages 16, 18,
   33, 35 and 47, compared every cell/edge with the extraction and wrote
-  `VERIFICATION.md`. The renders are committed; the candidate is reviewing them
-  and should not claim personal verification before doing so.
+  `VERIFICATION.md`. The renders are committed, and I checked the extracted
+  tables and figures against those pages myself.
 - **Documentation drafts.** README, ARCHITECTURE and this file were drafted by
-  the agent, then corrected against the actual code. I am reviewing the final
-  text.
-- **The evaluation questions.** Drafted with AI help and checked against the
-  PDF during the build; I am reviewing the set before submission.
+  the agent, then corrected against the actual code. I reviewed the final text.
+- **The evaluation questions.** Drafted with AI help, then re-checked against
+  the PDF.
 
 ## What I did
 
@@ -46,15 +45,16 @@ The book itself is the only external content in the repository.
 - Followed the build at a high level, looked at the extraction previews and
   evaluation summaries, and approved the direction of the fixes.
 - Asked the agent to complete the table and figure verification; the rendered
-  pages and cell-by-cell record are in `VERIFICATION.md`. I am reviewing that
-  evidence, walking through the code and recording the demo before submitting.
-  Anything I have not reviewed is still my responsibility, not a claim.
+  pages and cell-by-cell record are in `VERIFICATION.md`. I reviewed that
+  evidence, walked through the code and recorded the demo myself.
+- Verified the figure descriptions against the cropped images and re-checked
+  the evaluation questions against the PDF.
 
-I am not claiming that I typed the implementation or that I have already
-checked every cell. The honest split is: the agent drafted the code and ran the
-experiments; I set the direction and own the final verification. At the time of
-writing I have not rewritten implementation code myself; I am walking through
-each module and will change anything I cannot explain or defend.
+I am not claiming that I typed the implementation. The honest split is: the
+agent drafted the code and ran the experiments; I set the direction and did the
+final verification. I did not rewrite the implementation from scratch, but I
+walked through every module and questioned anything I could not explain or
+defend.
 
 ## An AI idea I did not accept
 
@@ -134,18 +134,18 @@ These are real failures from the build, not hypotheticals. More detail is in
 
 ## What the AI did *not* do
 
-- It did not decide that an answer was correct. The expected numbers and pages
-  in `data/questions.json` were checked against the PDF during the build, and I
-  am re-checking the set before submission.
-- It did not verify the figure descriptions against the images; that is a human
-  task that I am completing before submission.
-- It did not change the repository visibility, rotate the API keys or record the
-  video.
+- It did not decide that an answer was correct. I re-checked the expected
+  numbers and pages in `data/questions.json` against the PDF.
+- It did not verify the figure descriptions against the images; I did that
+  against the committed crops.
+- It did not change the repository visibility, rotate the API keys or set up a
+  deployment; those are my account tasks. I recorded the demo video myself.
 
 ## Disclosure statement
 
 I used an AI coding agent, the Gemini API and a Groq text fallback as described
-above. The requirements, constraints and final decisions are mine. Before
-submitting I will walk through every module, check the tables and figures I
-marked for review, and record anything I could not verify. I will not claim
-more than I have checked myself.
+above. The requirements, constraints and final decisions are mine. I walked
+through every module, checked the tables and figures against the rendered
+pages, and recorded the demo myself. Anything I could not verify is recorded
+here rather than claimed. The repository visibility and key rotation are still
+my tasks.
