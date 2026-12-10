@@ -11,7 +11,7 @@ Command:
 .venv\Scripts\python.exe -m pytest -q
 ```
 
-Result: **45 passed in 2.8s** (one deprecation warning from Starlette's test
+Result: **50 passed in 3.8s** (one deprecation warning from Starlette's test
 client; timings vary by a second or so).
 
 | Test | What it pins |
@@ -61,6 +61,11 @@ client; timings vary by a second or so).
 | `test_ambiguous_list_commas_ask_for_clarification` | `100,200 and 300` asks instead of guessing thousands versus two values |
 | `test_list_stat_allows_repeated_filler_words` | "mean of the numbers 2, 4 and 6" computes from Python |
 | `test_house_cost_question_is_not_blocked_by_how_many` | "how many thousand dollars ... cost" reaches the house-price handler |
+| `test_table_column_ignores_filtered_questions` | "larger than" / "older than" filters fall through instead of returning the whole-column mean |
+| `test_table_column_still_handles_unfiltered_aggregates` | unfiltered mean 274.6 and maximum 360 still come from Python |
+| `test_forged_forwarded_header_does_not_change_client_ip` | with no trusted proxies the forged leftmost header is ignored; with one it is skipped |
+| `test_generation_deadline_skips_to_groq_fallback` | an expired overall deadline hands a text request to Groq |
+| `test_generation_deadline_without_groq_raises` | without a Groq key the deadline raises `GeminiError` (HTTP 503 at the API) |
 
 ## 2. End-to-end evaluation
 

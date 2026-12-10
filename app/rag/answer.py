@@ -150,7 +150,7 @@ def ensure_named_source(
 def answer(question: str, k: int = 6) -> AnswerResult:
     question = question.strip()
     retriever = get_retriever()
-    hits = retriever.search(question, k=k)
+    hits, retrieval_mode = retriever.search(question, k=k)
     chunks = [hit.chunk for hit in hits]
 
     # Calculations are handled by Python before the model sees the question.
@@ -160,17 +160,17 @@ def answer(question: str, k: int = 6) -> AnswerResult:
         return AnswerResult(
             answer=calculation.answer,
             sources=sources,
-            retrieval_mode=retriever.last_mode,
+            retrieval_mode=retrieval_mode,
             used_calculator=True,
             model="python",
         )
 
     if not hits:
-        return AnswerResult(answer=REFUSAL, retrieval_mode=retriever.last_mode)
+        return AnswerResult(answer=REFUSAL, retrieval_mode=retrieval_mode)
     strongest_dense = max(hit.cosine for hit in hits)
     strongest_lexical = max(hit.bm25 for hit in hits)
     if strongest_dense < 0.55 and strongest_lexical <= 0.0:
-        return AnswerResult(answer=REFUSAL, retrieval_mode=retriever.last_mode)
+        return AnswerResult(answer=REFUSAL, retrieval_mode=retrieval_mode)
 
     context, mapping = build_context(hits)
     prompt = f"Sources:\n\n{context}\n\nQuestion: {question}\n\nAnswer:"
@@ -182,12 +182,12 @@ def answer(question: str, k: int = 6) -> AnswerResult:
     text = normalize_citations(text.strip(), set(range(1, len(hits) + 1)))
 
     if is_refusal(text):
-        return AnswerResult(answer=REFUSAL, retrieval_mode=retriever.last_mode, model=model)
+        return AnswerResult(answer=REFUSAL, retrieval_mode=retrieval_mode, model=model)
     sources = cited_sources(text, mapping, hits)
     sources = ensure_named_source(question, text, sources, hits)
     return AnswerResult(
         answer=text,
         sources=sources,
-        retrieval_mode=retriever.last_mode,
+        retrieval_mode=retrieval_mode,
         model=model,
     )

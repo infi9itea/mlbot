@@ -24,6 +24,10 @@ class GeminiError(RuntimeError):
     pass
 
 
+class _DeadlineExceeded(GeminiError):
+    pass
+
+
 def _headers() -> dict[str, str]:
     if not settings.gemini_api_key:
         raise GeminiError(
@@ -40,22 +44,49 @@ def _post(path: str, payload: dict, timeout: float = 90.0) -> dict:
     return resp.json()
 
 
-def _with_retries(fn, attempts: int = 4):
+def _deadline() -> float | None:
+    seconds = settings.generation_deadline_s
+    return time.monotonic() + seconds if seconds and seconds > 0 else None
+
+
+def _check_deadline(deadline: float | None) -> None:
+    if deadline is not None and time.monotonic() >= deadline:
+        raise _DeadlineExceeded(
+            f"Generation exceeded {settings.generation_deadline_s:g}s deadline"
+        )
+
+
+def _attempt_timeout(deadline: float | None) -> float:
+    timeout = 90.0
+    if deadline is not None:
+        timeout = min(timeout, max(deadline - time.monotonic(), 0.001))
+    return timeout
+
+
+def _with_retries(fn, attempts: int = 4, deadline: float | None = None):
     last: Exception | None = None
     for i in range(attempts):
+        _check_deadline(deadline)
         try:
             return fn()
+        except _DeadlineExceeded:
+            raise
         except (GeminiError, httpx.HTTPError) as exc:
             last = exc
             message = str(exc)
             if "per day limit" in message or "per day" in message:
                 raise
+            _check_deadline(deadline)
             transient = isinstance(exc, httpx.HTTPError) or any(
                 token in message for token in ("HTTP 429", "HTTP 500", "HTTP 502", "HTTP 503", "HTTP 504")
             )
             if not transient or i == attempts - 1:
                 raise
-            time.sleep(2.0 * (2**i))
+            delay = 2.0 * (2**i)
+            if deadline is not None:
+                delay = min(delay, max(deadline - time.monotonic(), 0.0))
+            _check_deadline(deadline)
+            time.sleep(delay)
     raise last  # pragma: no cover
 
 
@@ -103,21 +134,36 @@ def generate_with_model(prompt: str, image: str | Path | None = None, temperatur
         "generationConfig": generation_config,
     }
 
+    deadline = _deadline()
     errors: list[str] = []
     for model in _candidates():
+        _check_deadline(deadline)
         # Gemini 3 models think by default; the lite fallback rejects the
         # thinking config, so try with it and retry once without on a 400.
         for thinking in (True, False):
+            _check_deadline(deadline)
             payload["generationConfig"] = dict(generation_config)
             if thinking and settings.thinking_budget >= 0 and "lite" not in model:
                 payload["generationConfig"]["thinkingConfig"] = {
                     "thinkingBudget": settings.thinking_budget
                 }
             try:
-                data = _with_retries(lambda m=model: _post(f"models/{m}:generateContent", payload))
+                data = _with_retries(
+                    lambda m=model: _post(
+                        f"models/{m}:generateContent",
+                        payload,
+                        timeout=_attempt_timeout(deadline),
+                    ),
+                    deadline=deadline,
+                )
                 return _text_from_response(data), model
+            except _DeadlineExceeded as exc:
+                errors.append(f"{model}: deadline exceeded")
+                break
             except (GeminiError, httpx.HTTPError) as exc:
                 errors.append(f"{model}{' (thinking)' if thinking else ''}: {exc}")
+                if "HTTP 400" in str(exc) and thinking and deadline is not None and time.monotonic() >= deadline:
+                    break
                 if "HTTP 400" in str(exc) and thinking:
                     continue
                 break
@@ -133,7 +179,7 @@ def generate_with_model(prompt: str, image: str | Path | None = None, temperatur
         except Exception as exc:  # GroqError or a transport error
             errors.append(f"groq: {exc}")
 
-    raise GeminiError("All generation models failed:\n" + "\n".join(errors))
+    raise GeminiError("All generation models failed:\n" + "\n".join(errors) or "no models configured")
 
 
 def _text_from_response(data: dict) -> str:

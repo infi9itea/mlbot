@@ -17,3 +17,6 @@ services:
         value: "30"
       - key: RATE_LIMIT_PER_DAY
         value: "300"
+      # Render is the one trusted proxy; take the rightmost forwarded address.
+      - key: TRUSTED_PROXY_COUNT
+        value: "1"

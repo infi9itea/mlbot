@@ -17,6 +17,23 @@ from app.rag.calc import calculate, evaluate
 from app.rag.chunk import build_chunks
 from app.rag.retrieve import Retrieved, diversify, get_retriever, is_row_chunk
 
+TABLE_121_CHUNK = {
+    "type": "table",
+    "label": "Table 1.2.1",
+    "page": 6,
+    "section": "1.2",
+    "text": (
+        "Table 1.2.1. Toy data.\n"
+        "| House | Area (m2) | Bedrooms | Age (years) | Distance (km) | Price ($1000) |\n"
+        "|---|---|---|---|---|---|\n"
+        "| 1 | 82 | 2 | 15 | 6.5 | 210 |\n"
+        "| 2 | 120 | 3 | 4 | 9.0 | 345 |\n"
+        "| 3 | 65 | 1 | 32 | 2.1 | 190 |\n"
+        "| 4 | 150 | 4 | 10 | 14.2 | 360 |\n"
+        "| 5 | 98 | 3 | 22 | 4.8 | 268 |\n"
+    ),
+}
+
 
 def test_house_model_70m2_5years():
     chunk = {
@@ -80,6 +97,24 @@ def test_table_column_mean():
     result = calculate("What is the mean price of the houses in Table 1.2.1?", [chunk])
     assert result is not None
     assert abs(result.value - 277.5) < 1e-9
+
+
+def test_table_column_ignores_filtered_questions():
+    for question in (
+        "What is the mean price of houses larger than 100 m2 in Table 1.2.1?",
+        "What is the mean price of houses older than 10 years in Table 1.2.1?",
+    ):
+        assert calculate(question, [TABLE_121_CHUNK]) is None
+
+
+def test_table_column_still_handles_unfiltered_aggregates():
+    mean = calculate(
+        "What is the mean price of the five houses in Table 1.2.1?",
+        [TABLE_121_CHUNK],
+    )
+    assert mean is not None and abs(mean.value - 274.6) < 1e-9
+    maximum = calculate("What is the maximum price in Table 1.2.1?", [TABLE_121_CHUNK])
+    assert maximum is not None and maximum.value == 360
 
 
 def test_table_column_median_even_count():

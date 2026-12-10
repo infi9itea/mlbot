@@ -69,6 +69,15 @@ BARE_EXPRESSION_RE = re.compile(
     r"(?<![\w.])-?\d+(?:\.\d+)?\s*[+\-*/^]\s*-?\d+(?:\.\d+)?(?![\w.])"
 )
 EXPLICIT_TABLE_RE = re.compile(r"\btable\s+[A-Za-z]?\d+(?:\.\d+)*\b", re.I)
+# A column aggregate over a filtered subset is not something this handler can
+# compute: it only sees the whole column. Fall through instead of presenting
+# the unfiltered value as if it answered the filtered question.
+FILTER_RE = re.compile(
+    r"\b(?:larger|greater|bigger|more|higher|smaller|less|lower|fewer|older|younger|newer)\s+than\b"
+    r"|\b(?:over|under|above|below|only|where|excluding|except|without|besides|between)\b"
+    r"|\b(?:that\s+are|which\s+have|that\s+have|at\s+least|at\s+most)\b",
+    re.I,
+)
 
 
 def is_calculation_request(question: str) -> bool:
@@ -321,6 +330,8 @@ def table_column(question: str, chunks: list[dict]) -> CalcResult | None:
     # A retrieved example table must not answer an unqualified question like
     # "average price of a house in London". Require the question to name one.
     if not EXPLICIT_TABLE_RE.search(q):
+        return None
+    if FILTER_RE.search(q):
         return None
     op_match = re.search(
         r"\b(mean|average|avg|sum|total|median|max|maximum|min|minimum)\b", q

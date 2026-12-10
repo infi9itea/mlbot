@@ -173,6 +173,19 @@ These are real failures from the build, not hypotheticals. More detail is in
 21. **"How many" blocked a valid cost question.** removing it from the gate let
     "how many thousand dollars would a 120 m2 house that is 10 years old cost?"
     reach the calculator.
+22. **Filtered table aggregates ignored the filter.** "Mean price of houses
+    larger than 100 m2 in Table 1.2.1?" returned the whole-column mean, 274.6.
+    Column handlers now fall through when the question carries a filter.
+23. **The rate limiter trusted a spoofable header.** `_client_ip()` took the
+    first `X-Forwarded-For` value, so a caller could mint a new bucket per
+    request. It now ignores the header unless a trusted proxy count says how
+    far right to look.
+24. **Retrieval mode was shared state.** `last_mode` lived on the singleton
+    retriever, so concurrent requests could overwrite each other's header.
+    `search()` now returns `(hits, mode)` per call.
+25. **Generation could hang for minutes.** Three models, four retries and 90s
+    timeouts multiplied. An overall deadline now bounds the whole call and
+    hands text to Groq, or raises `GeminiError`, when it is spent.
 
 ## What the AI did *not* do
 

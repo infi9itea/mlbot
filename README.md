@@ -105,7 +105,11 @@ so send both only to the reviewers.
    password. Use any username and the password you set.
 
 The blueprint limits `/ask` to 30 requests per IP per hour and 300 per day
-across the process. The free instance sleeps after inactivity, so the first
+across the process. The client IP comes from the direct socket peer by default;
+`TRUSTED_PROXY_COUNT` is 0 locally and 1 on Render, where the platform is the
+only trusted proxy and appends the real client as the rightmost
+`X-Forwarded-For` entry. A forged leftmost header cannot change the limit key.
+The free instance sleeps after inactivity, so the first
 request can take 30–60 seconds. If the Gemini quota is exhausted, text answers
 continue through Groq and retrieval falls back to BM25. The password gate is
 basic auth over the host's HTTPS; it is enough for a review link, not for
@@ -150,10 +154,11 @@ them.
 ## Tests
 
 ```powershell
+uv pip install -r requirements-dev.txt
 .venv\Scripts\python.exe -m pytest -q
 ```
 
-45 unit tests cover the calculator, table reconstruction, chunk integrity,
+50 unit tests cover the calculator, table reconstruction, chunk integrity,
 the API contract, source previews, citation normalization, table/row resolution
 and the known-good numbers. The 27-question end-to-end suite is in
 `data/questions.json` and is run with:
@@ -224,7 +229,7 @@ scripts/
   evaluate.py        end-to-end evaluation
   make_architecture_diagram.py   renders the diagram from Pillow
 web/index.html       demo page
-tests/               45 unit tests
+tests/               50 unit tests
 Dockerfile           reads $PORT; used by Render or Cloud Run
 render.yaml          free Render blueprint with secrets and limits
 ```

@@ -85,8 +85,6 @@ class Retriever:
             # be last in the file.
             if current is None or (is_row_chunk(current) and not is_row_chunk(chunk)):
                 self.by_label[key] = chunk
-        self.last_mode = "hybrid"
-
     def _dense(self, question: str) -> tuple[dict[str, int], dict[str, float]]:
         try:
             vector = np.array(
@@ -94,9 +92,7 @@ class Retriever:
             )
         except Exception as exc:  # quota, network, bad key: degrade to BM25
             print(f"  ! dense retrieval unavailable ({type(exc).__name__}), BM25 only")
-            self.last_mode = "bm25"
-            return {}, {}
-        self.last_mode = "hybrid"
+            return {}, {"__mode__": 1.0}
         vector /= max(float(np.linalg.norm(vector)), 1e-8)
         scores, indices = self.index.search(vector.reshape(1, -1), CANDIDATES)
         ranks: dict[str, int] = {}
@@ -121,9 +117,10 @@ class Retriever:
             if scores[int(idx)] > 0
         }
 
-    def search(self, question: str, k: int = 6) -> list[Retrieved]:
+    def search(self, question: str, k: int = 6) -> tuple[list[Retrieved], str]:
         dense, dense_cos = self._dense(question)
         sparse = self._sparse(question)
+        mode = "bm25" if "__mode__" in dense_cos else "hybrid"
 
         bm25_scores = {}
         tokens = tokenize(question)
@@ -165,7 +162,7 @@ class Retriever:
                 results = [hit for hit in results if hit.chunk["id"] != named["id"]]
                 results.insert(0, Retrieved(chunk=named, score=1.0, cosine=0.0, bm25=0.0))
                 results = results[:k]
-        return results
+        return results, mode
 
 
 @lru_cache(maxsize=1)

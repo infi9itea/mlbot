@@ -34,9 +34,16 @@ class Settings(BaseSettings):
     demo_password: str = ""
     rate_limit_per_hour: int = 0
     rate_limit_per_day: int = 0
+    # How many trusted proxies stand in front of the app. 0 ignores
+    # X-Forwarded-For entirely; N uses the Nth entry from the right.
+    trusted_proxy_count: int = 0
     # Gemini 3 models think by default; the thoughts are billed as output and
     # can silently truncate short answers. 0 disables them.
     thinking_budget: int = 0
+    # Optional overall deadline for one generation call: the Gemini models,
+    # retries and backoff combined. 30s or less hands a text-only request to
+    # Groq instead of hanging. Set 0 to disable.
+    generation_deadline_s: float = 30.0
 
     data_dir: Path = ROOT / "data"
     index_dir: Path = ROOT / "data" / "index"

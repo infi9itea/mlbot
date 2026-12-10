@@ -8,4 +8,3 @@ faiss-cpu==1.16.1
 rank-bm25==0.2.2
 httpx==0.29.0
 python-dotenv==1.2.4
-pytest==9.2.0

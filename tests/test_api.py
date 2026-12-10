@@ -1,5 +1,7 @@
 from fastapi.testclient import TestClient
+from starlette.requests import Request
 
+from app.config import settings
 from app.main import app
 
 client = TestClient(app)
@@ -139,6 +141,70 @@ def test_rate_limiter_hour_and_day_windows():
 
     allowed, retry = limiter.allow("c", per_hour=1, per_day=2, now=103.0)
     assert not allowed and retry == 86398
+
+
+def test_forged_forwarded_header_does_not_change_client_ip(monkeypatch):
+    from app.main import _client_ip
+
+    scope = {
+        "type": "http",
+        "method": "POST",
+        "path": "/ask",
+        "headers": [(b"x-forwarded-for", b"1.2.3.4, 203.0.113.9")],
+        "client": ("198.51.100.7", 12345),
+    }
+    request = Request(scope)
+
+    monkeypatch.setattr(settings, "trusted_proxy_count", 0)
+    assert _client_ip(request) == "198.51.100.7"
+
+    monkeypatch.setattr(settings, "trusted_proxy_count", 1)
+    assert _client_ip(request) == "203.0.113.9"
+
+
+def test_generation_deadline_skips_to_groq_fallback(monkeypatch):
+    import time
+
+    import app.gemini as gemini
+    import app.groq as groq
+
+    def slow_post(path, payload, timeout=90.0):
+        time.sleep(1.2)
+        raise gemini.GeminiError("HTTP 503: slow")
+
+    monkeypatch.setattr(gemini, "_post", slow_post)
+    monkeypatch.setattr(gemini, "_candidates", lambda: ["slow-model"])
+    monkeypatch.setattr(gemini.settings, "generation_deadline_s", 0.05)
+    monkeypatch.setattr(gemini.settings, "groq_api_key", "test-key")
+    monkeypatch.setattr(
+        groq,
+        "generate",
+        lambda prompt, temperature, max_tokens: ("Fast fallback [S1].", "groq:test"),
+    )
+
+    text, model = gemini.generate_with_model("What is overfitting?")
+    assert text == "Fast fallback [S1]."
+    assert model == "groq:test"
+
+
+def test_generation_deadline_without_groq_raises(monkeypatch):
+    import pytest
+
+    import app.gemini as gemini
+
+    monkeypatch.setattr(gemini, "_candidates", lambda: ["slow-model"])
+    monkeypatch.setattr(
+        gemini,
+        "_post",
+        lambda path, payload, timeout=90.0: (_ for _ in ()).throw(
+            gemini.GeminiError("HTTP 503: slow")
+        ),
+    )
+    monkeypatch.setattr(gemini.settings, "generation_deadline_s", 0.001)
+    monkeypatch.setattr(gemini.settings, "groq_api_key", "")
+
+    with pytest.raises(gemini.GeminiError):
+        gemini.generate_with_model("What is overfitting?")
 
 
 def test_groq_fallback_when_gemini_has_no_candidates(monkeypatch):

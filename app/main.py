@@ -40,10 +40,17 @@ limiter = RateLimiter()
 
 
 def _client_ip(request: Request) -> str:
+    direct = request.client.host if request.client else "unknown"
+    trusted = max(settings.trusted_proxy_count, 0)
+    if trusted == 0:
+        return direct
     forwarded = request.headers.get("x-forwarded-for", "")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
-    return request.client.host if request.client else "unknown"
+    if not forwarded:
+        return direct
+    parts = [part.strip() for part in forwarded.split(",") if part.strip()]
+    if len(parts) < trusted:
+        return direct
+    return parts[-trusted]
 
 
 def _basic_password_ok(header: str, password: str) -> bool:
