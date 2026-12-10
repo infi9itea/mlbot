@@ -6,8 +6,6 @@ tables, the 18 figures and the formulas, does arithmetic in Python, cites the
 page it used, and says *"The book does not cover this."* when the book has no
 answer.
 
-Built for the NidusLab AI Software Engineer Intern task.
-
 ## API
 
 `POST /ask`
@@ -168,6 +166,8 @@ See [TEST_REPORT.md](TEST_REPORT.md) for the full results.
 
 ## How it works
 
+![Architecture diagram](docs/architecture.png)
+
 1. **Extraction** — PyMuPDF gives words with coordinates. Tables are rebuilt
    from baselines and x-positions because this book draws no rules; figures are
    cropped and described once by Gemini vision, and those descriptions are
@@ -216,8 +216,11 @@ data/
   chunks.json        429 chunks
   index/             prebuilt FAISS + BM25 index
   questions.json     27-question evaluation set
+docs/
+  architecture.png   pipeline diagram
 scripts/
   evaluate.py        end-to-end evaluation
+  make_architecture_diagram.py   renders the diagram from Pillow
 web/index.html       demo page
 tests/               32 unit tests
 Dockerfile           reads $PORT; used by Render or Cloud Run

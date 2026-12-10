@@ -12,6 +12,8 @@ worse than a refusal.
 
 ## Pipeline
 
+![Architecture diagram](docs/architecture.png)
+
 ```
 PDF
  │  PyMuPDF words + coordinates
