@@ -131,6 +131,17 @@ These are real failures from the build, not hypotheticals. More detail is in
     `[S1]`. The source mapper only understood `[S1]`, so it fell back to the
     first retrieved passage. Caught while testing the bonus page; the answer is
     now normalized before sources are mapped, with a unit test.
+11. **Even-count median in table columns.** `table_column()` took the upper
+    middle value, so `[1, 2, 3, 4]` returned `3` instead of `2.5`. The
+    explicit-list handler already had the right rule. Caught by an external
+    review; both handlers now call one `median()` helper, with regression
+    tests.
+12. **A missing house-model input became zero.** With only the area or only the
+    age, `house_linear()` filled the other with `0.0` and produced a confident
+    price. It now asks for the missing input instead of guessing, with a
+    regression test. The same review also found that cached embeddings were
+    keyed only on chunk IDs; both caches are now keyed on a content/model/dim
+    fingerprint.
 
 ## What the AI did *not* do
 

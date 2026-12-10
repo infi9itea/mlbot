@@ -153,7 +153,7 @@ them.
 .venv\Scripts\python.exe -m pytest -q
 ```
 
-32 unit tests cover the calculator, table reconstruction, chunk integrity,
+36 unit tests cover the calculator, table reconstruction, chunk integrity,
 the API contract, source previews, citation normalization, table/row resolution
 and the known-good numbers. The 27-question end-to-end suite is in
 `data/questions.json` and is run with:
@@ -222,7 +222,7 @@ scripts/
   evaluate.py        end-to-end evaluation
   make_architecture_diagram.py   renders the diagram from Pillow
 web/index.html       demo page
-tests/               32 unit tests
+tests/               36 unit tests
 Dockerfile           reads $PORT; used by Render or Cloud Run
 render.yaml          free Render blueprint with secrets and limits
 ```

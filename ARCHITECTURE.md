@@ -199,7 +199,10 @@ parentheses, rejects names/calls/attributes, and caps the result at `1e12`.
 `__import__('os')` and `2 ** 100` are covered by tests.
 
 A handler returns both the value and a ready sentence, plus the chunk it used
-(if any). The API returns that sentence and the source, with no LLM call.
+(if any). The API returns that sentence and the source, with no LLM call. The
+house-price handler asks for a missing area or age instead of treating it as
+zero, and both median handlers share one rule that averages the two middle
+values for an even count.
 
 ## 6. Model fallback
 

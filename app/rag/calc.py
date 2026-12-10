@@ -44,7 +44,7 @@ AGGREGATES = {
 class CalcResult:
     answer: str
     expression: str
-    value: float
+    value: float | None
     chunk: dict | None = None
 
 
@@ -74,6 +74,15 @@ def parse_numbers(text: str) -> list[float]:
         except ValueError:
             continue
     return values
+
+
+def median(values: list[float]) -> float:
+    """Middle value, or the mean of the two middle values for an even count."""
+    ordered = sorted(values)
+    middle = len(ordered) // 2
+    if len(ordered) % 2:
+        return ordered[middle]
+    return (ordered[middle - 1] + ordered[middle]) / 2
 
 
 # --- safe arithmetic -----------------------------------------------------
@@ -151,12 +160,33 @@ def house_linear(question: str, chunks: list[dict]) -> CalcResult | None:
         age = re.search(r"aged\s*(" + NUMBER + ")", normalise(question), re.I)
     if not area and not age:
         return None
-    area_value = float(area.group(1)) if area else 0.0
-    age_value = float(age.group(1)) if age else 0.0
+    # Treating a missing input as zero would produce a confident but wrong
+    # prediction, so ask for it instead of computing.
+    if area and not age:
+        return CalcResult(
+            answer=(
+                f"The model in {source['section']} needs both the area and the age; "
+                "only the area was given. Please provide the age."
+            ),
+            expression="",
+            value=None,
+            chunk=source,
+        )
+    if age and not area:
+        return CalcResult(
+            answer=(
+                f"The model in {source['section']} needs both the area and the age; "
+                "only the age was given. Please provide the area."
+            ),
+            expression="",
+            value=None,
+            chunk=source,
+        )
+    area_value = float(area.group(1))
+    age_value = float(age.group(1))
     a, b, c = float(intercept.group(1)), float(area_w.group(1)), float(age_w.group(1))
     value = a + b * area_value + c * age_value
 
-    expression = f"{fmt(a)} + {fmt(b)} * {fmt(area_value)} - {fmt(abs(c))} * {fmt(age_value)}"
     if c < 0:
         expression = f"{fmt(a)} + {fmt(b)} * {fmt(area_value)} - {fmt(abs(c))} * {fmt(age_value)}"
     else:
@@ -208,9 +238,7 @@ def list_stat(question: str) -> CalcResult | None:
     value = {
         "mean": sum(values) / len(values),
         "sum": sum(values),
-        "median": sorted(values)[len(values) // 2]
-        if len(values) % 2
-        else sum(sorted(values)[len(values) // 2 - 1 : len(values) // 2 + 1]) / 2,
+        "median": median(values),
         "max": max(values),
         "min": min(values),
     }[op]
@@ -265,7 +293,7 @@ def table_column(question: str, chunks: list[dict]) -> CalcResult | None:
         value = {
             "mean": sum(values) / len(values),
             "sum": sum(values),
-            "median": sorted(values)[len(values) // 2],
+            "median": median(values),
             "max": max(values),
             "min": min(values),
         }[op]

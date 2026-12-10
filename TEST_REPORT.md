@@ -11,7 +11,7 @@ Command:
 .venv\Scripts\python.exe -m pytest -q
 ```
 
-Result: **32 passed in 3.6s** (one deprecation warning from Starlette's test
+Result: **36 passed in 3.8s** (one deprecation warning from Starlette's test
 client; timings vary by a second or so).
 
 | Test | What it pins |
@@ -48,6 +48,10 @@ client; timings vary by a second or so).
 | `test_unknown_preview_is_404` | unknown table, figure and image names are 404, not stack traces |
 | `test_bare_citations_are_normalized_to_s_form` | `[1]` is rewritten to `[S1]` before sources are mapped |
 | `test_grouped_citations_map_every_source` | `[S1, S3]` returns both cited passages, not just the first |
+| `test_table_column_median_even_count` | an even number of table values averages the two middle values |
+| `test_list_stat_median_even_count` | the explicit-list median follows the same rule |
+| `test_house_model_needs_both_inputs` | no price is predicted with an unstated age or area of zero |
+| `test_embedding_cache_fingerprint_tracks_content_and_model` | edited text, model or dimension invalidates cached embeddings |
 
 ## 2. End-to-end evaluation
 

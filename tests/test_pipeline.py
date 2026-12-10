@@ -82,6 +82,78 @@ def test_table_column_mean():
     assert abs(result.value - 277.5) < 1e-9
 
 
+def test_table_column_median_even_count():
+    chunk = {
+        "type": "table",
+        "label": "Table 1.2.1",
+        "page": 6,
+        "section": "1.2",
+        "text": (
+            "Table 1.2.1. Toy data.\n"
+            "| House | Price ($1000) |\n"
+            "|---|---|\n"
+            "| 1 | 1 |\n"
+            "| 2 | 2 |\n"
+            "| 3 | 3 |\n"
+            "| 4 | 4 |\n"
+        ),
+    }
+    result = calculate("What is the median price of the houses in Table 1.2.1?", [chunk])
+    assert result is not None
+    assert result.value == 2.5
+    assert "2.5" in result.answer
+
+
+def test_list_stat_median_even_count():
+    result = calculate("What is the median of 1, 2, 3 and 4?", [])
+    assert result is not None
+    assert result.value == 2.5
+
+
+def test_house_model_needs_both_inputs():
+    chunk = {
+        "type": "text",
+        "label": "3.2 Fitting by Least Squares",
+        "page": 16,
+        "section": "3.2 Fitting by Least Squares",
+        "text": (
+            "It learns an intercept of 40, a weight of 2.1 on area in square metres, "
+            "and a weight of \u22121.5 on age in years."
+        ),
+    }
+    area_only = calculate(
+        "Using the fitted model, what price is predicted for a 70 m2 house?", [chunk]
+    )
+    assert area_only is not None
+    assert area_only.value is None
+    assert "provide the age" in area_only.answer
+    assert "179" not in area_only.answer
+
+    age_only = calculate(
+        "Using the fitted model, what price is predicted for a house that is 5 years old?",
+        [chunk],
+    )
+    assert age_only is not None
+    assert age_only.value is None
+    assert "provide the area" in age_only.answer
+    assert "179" not in age_only.answer
+
+
+def test_embedding_cache_fingerprint_tracks_content_and_model():
+    from app.rag.build_index import fingerprint
+
+    chunk = {"id": "text-p001-0", "embed_text": "original passage"}
+    base = fingerprint([chunk], "embedding-model", 768)
+    changed_text = fingerprint(
+        [{"id": chunk["id"], "embed_text": "edited passage"}], "embedding-model", 768
+    )
+    changed_model = fingerprint([chunk], "other-model", 768)
+    changed_dim = fingerprint([chunk], "embedding-model", 512)
+
+    assert len({base, changed_text, changed_model, changed_dim}) == 4
+    assert fingerprint([chunk], "embedding-model", 768) == base
+
+
 def test_code_is_not_executed():
     with pytest.raises(ValueError):
         evaluate("__import__('os').system('echo pwned')")

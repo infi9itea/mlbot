@@ -7,11 +7,14 @@ Run once after chunking:
 The free embedding tier counts every text against a per-minute quota, so
 documents are embedded 30 at a time with a pause and saved after each batch.
 If the run is interrupted it resumes instead of paying for the same texts again.
-The finished index is small and committed, so reviewers do not need to rebuild it.
+Both caches are keyed on a fingerprint of the chunk texts, model and dimension,
+so an edited chunk cannot reuse a stale vector. The finished index is small and
+committed, so reviewers do not need to rebuild it.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import pickle
 import re
@@ -39,10 +42,29 @@ def tokenize(text: str) -> list[str]:
     return [w for w in words if w not in STOPWORDS and len(w) > 1]
 
 
-def load_partial(index_dir):
+def fingerprint(chunks: list[dict], model: str, dim: int) -> str:
+    """Hash the exact texts that produce the vectors, plus model and dimension.
+
+    Chunk IDs encode page and position, not content. ID equality alone cannot
+    detect an edited chunk, so both the full cache and the resumable partial
+    cache are keyed on this fingerprint.
+    """
+    payload = [[chunk["id"], chunk["embed_text"]] for chunk in chunks]
+    raw = json.dumps(
+        {"model": model, "dim": dim, "chunks": payload},
+        sort_keys=True,
+        ensure_ascii=False,
+    )
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def load_partial(index_dir, expected: str):
     vector_path = index_dir / "partial_vectors.npy"
     ids_path = index_dir / "partial_ids.json"
-    if vector_path.exists() and ids_path.exists():
+    fp_path = index_dir / "partial_fingerprint.json"
+    if vector_path.exists() and ids_path.exists() and fp_path.exists():
+        if json.loads(fp_path.read_text(encoding="utf-8")) != expected:
+            return {}
         vectors = np.load(vector_path)
         ids = json.loads(ids_path.read_text(encoding="utf-8"))
         if len(ids) == len(vectors):
@@ -50,11 +72,14 @@ def load_partial(index_dir):
     return {}
 
 
-def save_partial(index_dir, done: dict[str, np.ndarray]) -> None:
+def save_partial(index_dir, done: dict[str, np.ndarray], expected: str) -> None:
     ids = list(done)
     vectors = np.array([done[i] for i in ids], dtype="float32")
     np.save(index_dir / "partial_vectors.npy", vectors)
     (index_dir / "partial_ids.json").write_text(json.dumps(ids), encoding="utf-8")
+    (index_dir / "partial_fingerprint.json").write_text(
+        json.dumps(expected), encoding="utf-8"
+    )
 
 
 def main(force: bool = False) -> None:
@@ -63,17 +88,22 @@ def main(force: bool = False) -> None:
     chunks = payload["chunks"]
     ids = [chunk["id"] for chunk in chunks]
 
+    expected = fingerprint(chunks, settings.gemini_embedding_model, settings.embed_dim)
     cache_path = settings.index_dir / "embeddings.npy"
     ids_path = settings.index_dir / "embedding_ids.json"
     vectors: np.ndarray | None = None
     if not force and cache_path.exists() and ids_path.exists():
-        cached_ids = json.loads(ids_path.read_text(encoding="utf-8"))
-        if cached_ids == ids:
+        cached = json.loads(ids_path.read_text(encoding="utf-8"))
+        if (
+            isinstance(cached, dict)
+            and cached.get("fingerprint") == expected
+            and cached.get("ids") == ids
+        ):
             vectors = np.load(cache_path)
             print(f"reusing {len(vectors)} cached embeddings")
 
     if vectors is None:
-        done = {} if force else load_partial(settings.index_dir)
+        done = {} if force else load_partial(settings.index_dir, expected)
         missing = [chunk for chunk in chunks if chunk["id"] not in done]
         print(f"embedding {len(missing)} of {len(chunks)} chunks ...")
         for start in range(0, len(missing), BATCH):
@@ -81,13 +111,15 @@ def main(force: bool = False) -> None:
             raw = embed_texts([chunk["embed_text"] for chunk in batch])
             for chunk, vector in zip(batch, raw):
                 done[chunk["id"]] = np.array(vector, dtype="float32")
-            save_partial(settings.index_dir, done)
+            save_partial(settings.index_dir, done, expected)
             print(f"  {len(done)}/{len(chunks)}", flush=True)
             if start + BATCH < len(missing):
                 time.sleep(PAUSE_SECONDS)
         vectors = np.array([done[chunk_id] for chunk_id in ids], dtype="float32")
         np.save(cache_path, vectors)
-        ids_path.write_text(json.dumps(ids), encoding="utf-8")
+        ids_path.write_text(
+            json.dumps({"fingerprint": expected, "ids": ids}), encoding="utf-8"
+        )
 
     norms = np.linalg.norm(vectors, axis=1, keepdims=True)
     norms[norms == 0] = 1.0
