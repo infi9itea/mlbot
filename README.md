@@ -216,6 +216,8 @@ data/
   chunks.json        429 chunks
   index/             prebuilt FAISS + BM25 index
   questions.json     27-question evaluation set
+  tricky_questions.json   untuned 20-question generalization set
+  tricky_results.md   single run of that set (18/20)
 docs/
   architecture.png   pipeline diagram
 scripts/
@@ -236,7 +238,13 @@ table and guaranteeing it in `sources` fixed B2. Runs C, E, F and G passed 27/27
 Run G — with no carried-over answers on the final 429-chunk index — is the
 committed `data/eval_results.md`. The suite covers 5 text, 5 table, 5 figure, 5
 calculation, 5 not-in-book and 2 false-premise questions. Details, including the
-eight mistakes made while building this, are in [TEST_REPORT.md](TEST_REPORT.md).
+mistakes made while building this, are in [TEST_REPORT.md](TEST_REPORT.md).
+
+A second 20-question set (`data/tricky_questions.json`) was written after the
+first review and run once without tuning: **18/20**, recorded in
+`data/tricky_results.md`. One failure was a real calculator gate gap, fixed
+afterwards; the other was a false negative in the keyword grader. Treat this as
+a rough generalization check, not a measured accuracy figure.
 
 ## Limitations
 

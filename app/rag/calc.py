@@ -53,7 +53,7 @@ LIST_STAT_RE = re.compile(
 CALC_WORDS_RE = re.compile(
     r"\b(calculate|compute|evaluate|what is|what's|how much|mean|average|avg|"
     r"sum|total|median|maximum|minimum|mse|rmse|percent|percentage|sigmoid|"
-    r"predicted|price)\b",
+    r"predict|predicted|prediction|price)\b",
     re.I,
 )
 NON_CALC_WORDS_RE = re.compile(

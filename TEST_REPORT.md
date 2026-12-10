@@ -213,6 +213,28 @@ already exhausted; the five calculator questions record `python`, and the two
 threshold refusals (`N1`, `N3`) record no model. The Groq fallback was configured
 for this run but was not needed.
 
+### Untuned generalization set (20 questions)
+
+`data/tricky_questions.json` is a second set written after the first review. It
+was not adjusted against its own failures. It was run once on 10 December 2026
+with hybrid retrieval; `data/tricky_results.md` is the untouched evidence.
+
+Result: **18/20 passed**, with six refusals as expected for the out-of-book
+cases. The two failures:
+
+- `X06` — "What does the fitted model predict for a 90 m2 house?" refused. The
+  calculator gate matched `predicted` but not `predict`, so the incomplete
+  question went to the model instead of asking for the age. Fixed afterwards in
+  `calc.py` and checked directly; the question and its check were not changed.
+- `X19` — "Explain overfitting to a beginner using the book's wording" returned
+  a correct, grounded answer (page 16, `[S3]`) that says "overfits" rather than
+  the exact keyword "overfitting". This is a false negative in the keyword
+  grader, not a wrong answer.
+
+This is a better estimate of generalization than 27/27 on a set that was used
+to fix failures. It is still not a measured accuracy figure: the checks are
+heuristic and the answers were not independently re-verified by a human.
+
 ### Known-good answers from manual checks
 
 These values were checked against the PDF and the calculator, independent of
@@ -294,7 +316,7 @@ Additional checks:
 These extras are deliberately separated from the required contract: a reviewer
 can test `POST /ask` with `curl` and never touch the page.
 
-## 5. Eight real mistakes, with causes
+## 5. Real mistakes, with causes
 
 ### Mistake 1 — trusting `pdfplumber` on a table with no rules
 

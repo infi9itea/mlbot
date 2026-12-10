@@ -156,6 +156,10 @@ These are real failures from the build, not hypotheticals. More detail is in
     `[S0, S1]`, and an uncited answer still borrowed the top passage. Bare
     numbers are rewritten only when every one is a real source and the answer
     has no `[S#]` markers; uncited answers now return `[]`.
+17. **The fresh question set found a gate gap.** "What does the fitted model
+    predict for a 90 m2 house?" refused because the calculator gate matched
+    `predicted` but not `predict`. The 20-question set is kept unchanged as
+    evidence; the gate now accepts both forms, and the fix was checked directly.
 
 ## What the AI did *not* do
 

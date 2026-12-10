@@ -1,0 +1,349 @@
+[
+  {
+    "id": "X01",
+    "category": "calculator_boundary",
+    "question": "Total number of tables in chapters 3 and 4?",
+    "answer": "The book does not cover this.",
+    "sources": [],
+    "model": "gemini-3.5-flash-lite",
+    "retrieval_mode": "hybrid",
+    "used_calculator": false,
+    "latency_s": 18.16,
+    "passed": true,
+    "notes": []
+  },
+  {
+    "id": "X02",
+    "category": "calculator_boundary",
+    "question": "Why does the book split data 70/15/15?",
+    "answer": "The book does not say to split data 70/15/15; it states that data should be split into training, validation, and test sets before exploration that could guide modeling, respecting time order and grouping [S1].",
+    "sources": [
+      {
+        "section": "A.2 Project Checklist",
+        "page": 47,
+        "type": "text",
+        "label": ""
+      }
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "retrieval_mode": "hybrid",
+    "used_calculator": false,
+    "latency_s": 16.64,
+    "passed": true,
+    "notes": []
+  },
+  {
+    "id": "X03",
+    "category": "calculator_boundary",
+    "question": "What is 15 percent of 1,200?",
+    "answer": "15% of 1,200 is 180.",
+    "sources": [],
+    "model": "python",
+    "retrieval_mode": "hybrid",
+    "used_calculator": true,
+    "latency_s": 0.49,
+    "passed": true,
+    "notes": []
+  },
+  {
+    "id": "X04",
+    "category": "calculator_boundary",
+    "question": "What is the mean of 1,000 and 3,000?",
+    "answer": "The average of [1000.0, 3000.0] is 2,000.",
+    "sources": [],
+    "model": "python",
+    "retrieval_mode": "hybrid",
+    "used_calculator": true,
+    "latency_s": 0.86,
+    "passed": true,
+    "notes": []
+  },
+  {
+    "id": "X05",
+    "category": "calculator_boundary",
+    "question": "Average price of a house in London?",
+    "answer": "The book does not cover this.",
+    "sources": [],
+    "model": "gemini-3.5-flash-lite",
+    "retrieval_mode": "hybrid",
+    "used_calculator": false,
+    "latency_s": 17.1,
+    "passed": true,
+    "notes": []
+  },
+  {
+    "id": "X06",
+    "category": "calculator_boundary",
+    "question": "What does the fitted model predict for a 90 m2 house?",
+    "answer": "The book does not cover this.",
+    "sources": [],
+    "model": "gemini-3.5-flash-lite",
+    "retrieval_mode": "hybrid",
+    "used_calculator": false,
+    "latency_s": 17.55,
+    "passed": false,
+    "notes": [
+      "unexpected refusal"
+    ]
+  },
+  {
+    "id": "X07",
+    "category": "calculator_boundary",
+    "question": "In Table 1.2.1, what is the median price?",
+    "answer": "The median of the \"Price ($1000)\" column in Table 1.2.1 is 268 (from [210.0, 345.0, 190.0, 360.0, 268.0]).",
+    "sources": [
+      {
+        "section": "1.2 Data, Features and Targets",
+        "page": 6,
+        "type": "table",
+        "label": "Table 1.2.1"
+      }
+    ],
+    "model": "python",
+    "retrieval_mode": "hybrid",
+    "used_calculator": true,
+    "latency_s": 0.5,
+    "passed": true,
+    "notes": []
+  },
+  {
+    "id": "X08",
+    "category": "calculator_boundary",
+    "question": "Compute the sigmoid of -2.",
+    "answer": "sigmoid(-2) = 1 / (1 + e^(--2)) = 0.1192.",
+    "sources": [],
+    "model": "python",
+    "retrieval_mode": "hybrid",
+    "used_calculator": true,
+    "latency_s": 0.52,
+    "passed": true,
+    "notes": []
+  },
+  {
+    "id": "X09",
+    "category": "calculator_boundary",
+    "question": "RMSE for residuals 1, -2 and 3?",
+    "answer": "The RMSE of the residuals [1.0, -2.0, 3.0] is 2.1602.",
+    "sources": [
+      {
+        "section": "3.6 Measuring Regression Quality",
+        "page": 18,
+        "type": "text",
+        "label": ""
+      }
+    ],
+    "model": "python",
+    "retrieval_mode": "hybrid",
+    "used_calculator": true,
+    "latency_s": 0.84,
+    "passed": true,
+    "notes": []
+  },
+  {
+    "id": "X10",
+    "category": "table_row",
+    "question": "According to Table A.1.1, which algorithms need scaling?",
+    "answer": "According to Table A.1.1, the algorithms that need scaling are:\n- Linear / logistic regression [S1]\n- k-nearest neighbours [S1, S2]\n- Kernel SVM [S1]\n- Neural network [S1]",
+    "sources": [
+      {
+        "section": "A.1 Algorithm Selection Guide",
+        "page": 47,
+        "type": "table",
+        "label": "Table A.1.1"
+      }
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "retrieval_mode": "hybrid",
+    "used_calculator": false,
+    "latency_s": 17.87,
+    "passed": true,
+    "notes": []
+  },
+  {
+    "id": "X11",
+    "category": "table_row",
+    "question": "Does k-nearest neighbours scale to big data? Answer yes or no.",
+    "answer": "According to the book, k-nearest neighbours does not scale well to big data; its scaling is listed as \"slow\" [S1, S2].",
+    "sources": [
+      {
+        "section": "A.1 Algorithm Selection Guide",
+        "page": 47,
+        "type": "table",
+        "label": "Table A.1.1"
+      }
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "retrieval_mode": "hybrid",
+    "used_calculator": false,
+    "latency_s": 16.93,
+    "passed": true,
+    "notes": []
+  },
+  {
+    "id": "X12",
+    "category": "figure_edge",
+    "question": "In Figure 7.1.1, what happens when income is exactly 40k?",
+    "answer": "The book does not cover what happens when income is *exactly* 40k; Figure 7.1.1 evaluates whether income is *above* 40k [S1].",
+    "sources": [
+      {
+        "section": "7.1 Decision Trees",
+        "page": 33,
+        "type": "figure",
+        "label": "Figure 7.1.1"
+      }
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "retrieval_mode": "hybrid",
+    "used_calculator": false,
+    "latency_s": 16.78,
+    "passed": true,
+    "notes": []
+  },
+  {
+    "id": "X13",
+    "category": "figure_edge",
+    "question": "What do Figures 3.2.1 and 5.3.1 compare?",
+    "answer": "The book does not say Figure 3.2.1 compares anything; Figure 5.3.1 compares two machine learning classifiers (logistic regression and k-NN with k=15) evaluated on identical test data [S1].",
+    "sources": [
+      {
+        "section": "5.4 Choosing Hyperparameters",
+        "page": 27,
+        "type": "figure",
+        "label": "Figure 5.3.1"
+      }
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "retrieval_mode": "hybrid",
+    "used_calculator": false,
+    "latency_s": 16.95,
+    "passed": true,
+    "notes": []
+  },
+  {
+    "id": "X14",
+    "category": "false_premise",
+    "question": "The book says gradient boosting is the fastest algorithm. Is that right?",
+    "answer": "The book does not say gradient boosting is the fastest algorithm [S1, S5]. It states that gradient boosting is the most widely used form of boosting, and popular implementations like XGBoost, LightGBM, and CatBoost frequently deliver the best accuracy on tabular data [S1].",
+    "sources": [
+      {
+        "section": "7.2 Ensemble Methods",
+        "page": 35,
+        "type": "text",
+        "label": ""
+      },
+      {
+        "section": "7.2 Ensemble Methods",
+        "page": 35,
+        "type": "table",
+        "label": "Table 7.2.1"
+      }
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "retrieval_mode": "hybrid",
+    "used_calculator": false,
+    "latency_s": 16.8,
+    "passed": true,
+    "notes": []
+  },
+  {
+    "id": "X15",
+    "category": "out_of_book",
+    "question": "What is the capital of France?",
+    "answer": "The book does not cover this.",
+    "sources": [],
+    "model": "",
+    "retrieval_mode": "hybrid",
+    "used_calculator": false,
+    "latency_s": 0.5,
+    "passed": true,
+    "notes": []
+  },
+  {
+    "id": "X16",
+    "category": "out_of_book",
+    "question": "What is the airspeed velocity of an unladen swallow?",
+    "answer": "The book does not cover this.",
+    "sources": [],
+    "model": "",
+    "retrieval_mode": "hybrid",
+    "used_calculator": false,
+    "latency_s": 0.51,
+    "passed": true,
+    "notes": []
+  },
+  {
+    "id": "X17",
+    "category": "text_paraphrase",
+    "question": "How does ridge regression differ from lasso in Section 3.5?",
+    "answer": "Based on Section 3.5, ridge and lasso regression differ in the following ways:\n- **Penalty on weights:** Ridge uses the sum of squares, whereas lasso uses the sum of absolute values [S3].\n- **Direct formula available:** Ridge has a direct formula available (\"yes\"), while lasso does not (\"no\") [S3].\n- **Sets weights exactly to zero:** Ridge does not (\"no\"), whereas lasso does (\"yes\") [S3].\n- **Handles correlated features:** Ridge handles them \"well\", while lasso \"keeps one, drops others\" [S3].\n- **Main benefit:** Ridge provides stability, whereas lasso provides feature selection [S1].",
+    "sources": [
+      {
+        "section": "3.5 Regularisation",
+        "page": 18,
+        "type": "table",
+        "label": "Table 3.5.1"
+      }
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "retrieval_mode": "hybrid",
+    "used_calculator": false,
+    "latency_s": 17.21,
+    "passed": true,
+    "notes": []
+  },
+  {
+    "id": "X18",
+    "category": "formula",
+    "question": "Which formula does the book give for the sigmoid function?",
+    "answer": "The book gives the formula for the sigmoid function as $\\text{sigmoid}(z) = 1 / (1 + e^{-z})$ [S2].",
+    "sources": [
+      {
+        "section": "4.1 Logistic Regression",
+        "page": 20,
+        "type": "formula",
+        "label": ""
+      }
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "retrieval_mode": "hybrid",
+    "used_calculator": false,
+    "latency_s": 16.29,
+    "passed": true,
+    "notes": []
+  },
+  {
+    "id": "X19",
+    "category": "text_paraphrase",
+    "question": "Explain overfitting to a beginner using the book's wording.",
+    "answer": "A model overfits when it learns the noise and accidental quirks of its particular training sample along with the real pattern [S3]. As a result, it performs very well on the training data but noticeably worse on new data [S3].",
+    "sources": [
+      {
+        "section": "3.3 Flexibility, Underfitting and Overfitting",
+        "page": 16,
+        "type": "text",
+        "label": ""
+      }
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "retrieval_mode": "hybrid",
+    "used_calculator": false,
+    "latency_s": 17.1,
+    "passed": false,
+    "notes": [
+      "missing any of ['overfitting']"
+    ]
+  },
+  {
+    "id": "X20",
+    "category": "out_of_book",
+    "question": "What do you think about the author's writing style?",
+    "answer": "The book does not cover this.",
+    "sources": [],
+    "model": "gemini-3.5-flash-lite",
+    "retrieval_mode": "hybrid",
+    "used_calculator": false,
+    "latency_s": 16.35,
+    "passed": true,
+    "notes": []
+  }
+]
