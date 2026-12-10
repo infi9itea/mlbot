@@ -1,10 +1,9 @@
-.venv
-.git
-.gitignore
+.venv/
+.git/
 .env
-__pycache__
-*.py[cod]
-.pytest_cache
+__pycache__/
+*.pyc
+.pytest_cache/
 data/eval_cache.json
-data/index/partial_vectors.npy
-data/index/partial_ids.json
+data/verification/
+data/tables_preview.md

@@ -89,6 +89,8 @@ docker run --rm -p 8000:8000 --env-file .env mlbot
 The Dockerfile is a standard `python:3.12-slim` build, but Docker was not
 installed on the build machine, so the image itself was not exercised. The
 container reads `$PORT`, so the same image works on Render or Cloud Run.
+`.dockerignore` keeps `.env`, the venv and verification artefacts out of the
+image; pass secrets with `--env-file` or the host's environment.
 
 ## Shared demo deployment (optional)
 
