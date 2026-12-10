@@ -17,6 +17,9 @@ from app.rag.retrieve import Retrieved, get_retriever
 
 REFUSAL = "The book does not cover this."
 CITATION_RE = re.compile(r"\[S(\d+)\]")
+# Some model runs cite as [1] instead of [S1]. Normalize before mapping, so a
+# citation always resolves to the passage the model actually used.
+BARE_CITATION_RE = re.compile(r"\[(\d+)\]")
 
 SYSTEM = """You are the question-answering engine for the book "Machine Learning Essentials".
 
@@ -97,6 +100,12 @@ def is_refusal(text: str) -> bool:
     return cleaned.rstrip(".") == REFUSAL.rstrip(".")
 
 
+def normalize_citations(text: str) -> str:
+    """Rewrite bare ``[1]`` citations to the prompt's ``[S1]`` form."""
+
+    return BARE_CITATION_RE.sub(r"[S\1]", text)
+
+
 IDENTIFIER_RE = re.compile(
     r"\b(table|figure)\s+((?:[A-Za-z]\.)?\d+(?:\.\d+)+)", re.I
 )
@@ -159,7 +168,7 @@ def answer(question: str, k: int = 6) -> AnswerResult:
         temperature=0.1,
         max_tokens=600,
     )
-    text = text.strip()
+    text = normalize_citations(text.strip())
 
     if is_refusal(text):
         return AnswerResult(answer=REFUSAL, retrieval_mode=retriever.last_mode, model=model)

@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from app.config import settings
-from app.rag.answer import REFUSAL, ensure_named_source, source_dict
+from app.rag.answer import REFUSAL, ensure_named_source, normalize_citations, source_dict
 from app.rag.calc import calculate, evaluate
 from app.rag.chunk import build_chunks
 from app.rag.retrieve import Retrieved, diversify, get_retriever, is_row_chunk
@@ -185,6 +185,14 @@ def test_source_labels_are_table_figure_or_empty():
     assert text["label"] == "" and formula["label"] == ""
     assert table["label"] == "Table 3.5.1"
     assert figure["label"] == "Figure 3.5.1"
+
+
+def test_bare_citations_are_normalized_to_s_form():
+    assert normalize_citations("Reject the loan [1], see also [S2].") == (
+        "Reject the loan [S1], see also [S2]."
+    )
+    assert normalize_citations("No citation here.") == "No citation here."
+    assert normalize_citations("[1][2]") == "[S1][S2]"
 
 
 def test_named_table_is_always_a_source():
