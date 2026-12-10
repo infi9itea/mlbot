@@ -3,189 +3,519 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Machine Learning Essentials — Ask the book</title>
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>Ask the book — Machine Learning Essentials</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&family=Phudu:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --ink: #14161a;
-    --muted: #5b6470;
-    --line: #e3e7ed;
-    --bg: #f7f8fa;
-    --card: #ffffff;
-    --accent: #2f4cdd;
-    --accent-soft: #eef1ff;
-    --table: #0f766e;
-    --figure: #b45309;
-    --formula: #7c3aed;
-    --text: #475569;
+    --ink: #0a1f14;
+    --forest: #173d27;
+    --divider: #245535;
+    --cream: #f2f0e6;
+    --paper: #fbf9f1;
+    --lime: #c6ff3a;
+    --muted: #5f6b60;
+    --line: rgba(10, 31, 20, .18);
+    --display: "Phudu", "Bahnschrift", "Arial Narrow", Impact, sans-serif;
+    --sans: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+    --mono: "Geist Mono", "Cascadia Mono", Consolas, monospace;
+    --pad: clamp(18px, 4vw, 56px);
   }
   * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   body {
     margin: 0;
-    background: var(--bg);
+    background: var(--cream);
     color: var(--ink);
-    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
-  main { max-width: 1060px; margin: 0 auto; padding: 56px 20px 80px; }
-  header { margin-bottom: 28px; max-width: 760px; }
-  .kicker { color: var(--accent); font-weight: 650; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
-  h1 { font-size: clamp(28px, 4.4vw, 40px); line-height: 1.15; letter-spacing: -0.02em; margin: 8px 0 10px; }
-  .lede { color: var(--muted); margin: 0; max-width: 65ch; }
-  form { display: flex; gap: 10px; margin: 28px 0 14px; max-width: 760px; }
-  input[type="text"] {
-    flex: 1; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px;
-    font: inherit; background: var(--card); color: var(--ink); outline: none;
+  body::before {
+    content: "";
+    display: block;
+    height: 6px;
+    background: repeating-conic-gradient(var(--ink) 0 25%, var(--lime) 0 50%) 0 0 / 12px 12px;
   }
-  input[type="text"]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-  button {
-    border: 0; border-radius: 12px; padding: 0 22px; font: inherit; font-weight: 650;
-    background: var(--accent); color: #fff; cursor: pointer;
+  ::selection { background: var(--lime); color: var(--ink); }
+  :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+  /* ---------- three-block workspace ---------- */
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(320px, .37fr) minmax(0, .63fr);
+    gap: 5px;
+    height: calc(100vh - 6px);
+    min-height: 560px;
+    background: var(--divider);
   }
-  button:disabled { opacity: .55; cursor: progress; }
-  .examples { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 30px; max-width: 900px; }
-  .chip {
-    border: 1px solid var(--line); background: transparent; color: var(--muted);
-    border-radius: 999px; padding: 6px 12px; font-size: 13.5px; cursor: pointer;
+  .panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .panel-head {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: 38px;
+    padding: 0 20px;
+    background: var(--ink);
+    color: var(--cream);
+    font: 500 9px/1.4 var(--mono);
+    letter-spacing: .14em;
+    text-transform: uppercase;
   }
-  .chip:hover { border-color: var(--accent); color: var(--accent); }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px 24px; }
-  .card h2 { font-size: 13px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
-  .answer { margin: 0; white-space: pre-wrap; }
-  .answer .cite { color: var(--accent); font-weight: 650; font-size: 12px; vertical-align: 2px; }
-  .meta { margin: 14px 0 0; color: var(--muted); font-size: 13px; }
-  .meta b { font-weight: 650; color: var(--ink); }
-  .layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px; align-items: start; }
-  .layout.single { grid-template-columns: minmax(0, 1fr); }
-  @media (max-width: 820px) { .layout { grid-template-columns: minmax(0, 1fr); } }
-  .source { display: flex; gap: 12px; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--line); }
-  .source:first-of-type { border-top: 0; }
-  .badge {
-    font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
-    padding: 3px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); flex: none;
+  .panel-head .head-ref { color: var(--lime); white-space: nowrap; }
+  .panel-body { flex: 1; min-height: 0; overflow-y: auto; }
+
+  /* chat */
+  .chat { background: var(--cream); }
+  .chat-scroll { flex: 1; min-height: 0; overflow-y: auto; }
+  .ask {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 12px;
+    padding: 18px 20px 20px;
+    background: var(--lime);
+    border-bottom: 1px solid var(--ink);
   }
-  .badge.table { background: #ecfdf5; color: var(--table); }
-  .badge.figure { background: #fff7ed; color: var(--figure); }
-  .badge.formula { background: #f5f3ff; color: var(--formula); }
-  .badge.text { background: #eef2ff; color: var(--text); }
-  .source .title { color: var(--ink); font-weight: 600; }
-  .source small { color: var(--muted); display: block; }
-  .source .view {
-    border: 1px solid var(--line); background: transparent; color: var(--accent);
-    border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 650; cursor: pointer;
+  .ask-label {
+    font: 600 9px/1.4 var(--mono);
+    letter-spacing: .16em;
+    text-transform: uppercase;
   }
-  .source .view:hover { border-color: var(--accent); background: var(--accent-soft); }
-  .empty { color: var(--muted); margin: 0; }
-  .status { min-height: 24px; color: var(--muted); font-size: 14px; margin: 14px 0; }
-  .error { color: #b91c1c; }
-  .preview-caption { color: var(--muted); font-size: 13px; margin: 10px 0 0; }
-  .preview img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
-  .preview .scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
-  .preview table { border-collapse: collapse; width: 100%; font-size: 13px; }
-  .preview th, .preview td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
-  .preview th { background: #f2f5f9; font-size: 10.5px; letter-spacing: .02em; text-transform: uppercase; color: var(--muted); }
-  .preview tr:last-child td { border-bottom: 0; }
-  .preview .empty { padding: 14px; }
-  .history { margin-top: 34px; }
-  .history-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
-  .history-head h2 { font-size: 13px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin: 0; }
+  .ask input {
+    width: 100%;
+    min-width: 0;
+    padding: 6px 0 8px;
+    border: 0;
+    border-bottom: 2px solid rgba(10, 31, 20, .55);
+    border-radius: 0;
+    background: transparent;
+    color: var(--ink);
+    font: 500 22px/1.2 var(--sans);
+    letter-spacing: -.01em;
+    outline: none;
+  }
+  .ask input::placeholder { color: rgba(10, 31, 20, .42); }
+  .ask input:focus { border-bottom-color: var(--ink); }
+  .ask button {
+    width: 100%;
+    padding: 13px 16px;
+    border: 2px solid var(--ink);
+    background: var(--ink);
+    color: var(--lime);
+    font: 600 10px/1 var(--mono);
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease;
+  }
+  .ask button:hover { background: transparent; color: var(--ink); }
+  .ask button:disabled { opacity: .45; cursor: wait; }
+
+  .example {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr);
+    gap: 10px;
+    align-items: start;
+    width: 100%;
+    padding: 13px 20px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink);
+    font: 13.5px/1.4 var(--sans);
+    text-align: left;
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease;
+  }
+  .example .no { padding-top: 2px; font: 500 9px/1.4 var(--mono); color: var(--muted); }
+  .example:hover, .example:focus-visible { background: var(--ink); color: var(--lime); }
+  .example:hover .no, .example:focus-visible .no { color: var(--lime); }
+
+  .history { border-top: 1px solid var(--ink); }
+  .history-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 20px 6px;
+  }
+  .label {
+    font: 600 9px/1.4 var(--mono);
+    letter-spacing: .16em;
+    text-transform: uppercase;
+  }
+  .history-empty {
+    margin: 0;
+    padding: 4px 20px 20px;
+    font: 10px/1.5 var(--mono);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
   .link {
-    border: 0; background: transparent; color: var(--accent); font: inherit; font-size: 13px;
-    font-weight: 650; cursor: pointer; padding: 0;
+    padding: 0;
+    border: 0;
+    border-bottom: 2px solid var(--lime);
+    background: transparent;
+    color: var(--ink);
+    font: 600 9px/1.4 var(--mono);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    cursor: pointer;
   }
-  .history details {
-    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
-    padding: 12px 16px; margin-bottom: 8px;
+  .link:hover { border-bottom-color: var(--ink); }
+  .link:disabled { opacity: .3; cursor: default; border-bottom-color: var(--line); }
+  .history details { border-top: 1px solid var(--line); }
+  .history summary {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    padding: 12px 20px;
+    font: 600 13.5px/1.4 var(--sans);
+    list-style: none;
+    cursor: pointer;
   }
-  .history summary { cursor: pointer; font-weight: 600; }
-  .history summary::marker { color: var(--muted); }
-  .history .h-answer { margin: 10px 0 0; white-space: pre-wrap; }
-  .history .h-meta { margin: 8px 0 0; color: var(--muted); font-size: 12.5px; }
-  .history .h-src { margin: 8px 0 0; color: var(--muted); font-size: 12.5px; }
-  footer { margin-top: 34px; color: var(--muted); font-size: 13.5px; }
-  @media (max-width: 560px) { form { flex-direction: column; } button { padding: 13px; } }
+  .history summary::-webkit-details-marker { display: none; }
+  .history summary::before {
+    content: "+";
+    flex: none;
+    width: 12px;
+    font: 500 12px/1.4 var(--mono);
+    color: var(--ink);
+  }
+  .history details[open] summary::before { content: "−"; }
+  .history summary:hover { color: var(--forest); }
+  .h-answer { margin: 0 20px 10px 42px; font: 13px/1.55 var(--sans); }
+  .h-answer p { margin: 0 0 .6em; }
+  .h-answer p:last-child { margin-bottom: 0; }
+  .h-answer ul { margin: 0 0 .6em; padding: 0; list-style: none; }
+  .h-answer li { position: relative; margin: 0 0 .3em; padding-left: 16px; }
+  .h-answer li::before { content: ""; position: absolute; left: 0; top: .62em; width: 5px; height: 5px; background: var(--lime); border: 1px solid var(--ink); }
+  .h-src, .h-meta { margin: 6px 20px 0 42px; font: 9.5px/1.5 var(--mono); color: var(--muted); }
+
+  /* right column */
+  .right-stack {
+    display: grid;
+    grid-template-rows: minmax(0, 1.04fr) minmax(0, .96fr);
+    gap: 5px;
+    min-width: 0;
+    min-height: 0;
+    background: var(--divider);
+  }
+  .answer-panel, .refs-panel { background: var(--paper); }
+  .answer-body { padding: 24px 28px 28px; }
+  .refs-body { padding: 14px 20px 20px; }
+
+  .status {
+    margin: 0 0 16px;
+    font: 500 10px/1.5 var(--mono);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .status:empty { display: none; }
+  .status.error {
+    margin-bottom: 18px;
+    font: 14px/1.5 var(--sans);
+    letter-spacing: 0;
+    text-transform: none;
+    color: #9b2c1f;
+  }
+
+  .empty { padding-top: 18px; border-top: 2px solid var(--ink); }
+  .empty-title {
+    margin: 0;
+    font: 600 clamp(44px, 5.2vw, 72px)/.88 var(--display);
+    letter-spacing: -.04em;
+    text-transform: uppercase;
+  }
+  .empty-hint {
+    margin: 16px 0 0;
+    font: 500 10px/1.4 var(--mono);
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .empty-hint::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 8px;
+    background: var(--lime);
+    border: 1px solid var(--ink);
+  }
+
+  .answer {
+    margin: 0;
+    max-width: 72ch;
+    font: 18.5px/1.62 var(--sans);
+    color: var(--ink);
+  }
+  .answer p { margin: 0 0 .85em; }
+  .answer p:last-child { margin-bottom: 0; }
+  .answer strong { font-weight: 600; }
+  .answer ul { margin: 0 0 .9em; padding: 0; list-style: none; }
+  .answer li { position: relative; margin: 0 0 .4em; padding-left: 22px; }
+  .answer li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: .62em;
+    width: 7px;
+    height: 7px;
+    background: var(--lime);
+    border: 1px solid var(--ink);
+  }
+  .cite {
+    display: inline-block;
+    margin: 0 1px;
+    padding: 0 4px;
+    border: 1px solid var(--ink);
+    background: var(--lime);
+    color: var(--ink);
+    font: 600 9px/1.5 var(--mono);
+    letter-spacing: .02em;
+    vertical-align: 2px;
+  }
+  .meta {
+    font: 500 8.5px/1.5 var(--mono);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: rgba(242, 240, 230, .62);
+    text-align: right;
+  }
+
+  /* sources */
+  .refs-empty {
+    margin: 0;
+    padding: 6px 0 10px;
+    font: 10px/1.5 var(--mono);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .source {
+    display: grid;
+    grid-template-columns: 26px 62px minmax(0, 1fr) auto;
+    gap: 10px;
+    align-items: baseline;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .source-index { font: 500 9.5px/1.4 var(--mono); color: var(--muted); }
+  .badge {
+    justify-self: start;
+    padding: 2px 5px;
+    border: 1px solid var(--ink);
+    font: 600 8.5px/1.4 var(--mono);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+  .badge.table { background: var(--lime); }
+  .badge.figure { background: var(--cream); }
+  .badge.text, .badge.formula { background: transparent; }
+  .source-title { font: 600 14px/1.3 var(--sans); }
+  .source-detail { display: block; margin-top: 1px; font: 9.5px/1.4 var(--mono); color: var(--muted); }
+  .view {
+    padding: 0;
+    border: 0;
+    border-bottom: 2px solid var(--lime);
+    background: transparent;
+    color: var(--ink);
+    font: 600 8.5px/1.4 var(--mono);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .view:hover { border-bottom-color: var(--ink); }
+  .empty-source { margin: 0; padding: 8px 0 12px; font-size: 14px; color: var(--muted); }
+
+  .plate {
+    margin-top: 12px;
+    border: 1px solid var(--ink);
+    background: #fff;
+  }
+  .preview img {
+    display: block;
+    width: 100%;
+    max-height: 250px;
+    object-fit: contain;
+    border-bottom: 1px solid var(--line);
+    background: #fff;
+  }
+  .preview .scroll { overflow-x: auto; }
+  .preview table { width: 100%; border-collapse: collapse; font: 12px/1.35 var(--sans); }
+  .preview th {
+    padding: 7px 7px;
+    border-bottom: 2px solid var(--ink);
+    background: rgba(10, 31, 20, .04);
+    font: 600 8px/1.3 var(--mono);
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    text-align: left;
+    vertical-align: bottom;
+  }
+  .preview td { padding: 7px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .preview tbody tr:last-child td { border-bottom: 0; }
+  .preview tbody tr:hover { background: rgba(198, 255, 58, .32); }
+  .preview-caption {
+    margin: 0;
+    padding: 8px 10px;
+    border-top: 1px solid var(--line);
+    font: 9px/1.45 var(--mono);
+    letter-spacing: .02em;
+    color: var(--muted);
+  }
+  .preview .empty { margin: 0; padding: 14px; border: 0; font-size: 13px; color: var(--muted); }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 1000px) {
+    .workspace { height: auto; min-height: 0; grid-template-columns: minmax(0, 1fr); }
+    .chat-scroll { overflow: visible; }
+    .right-stack { grid-template-rows: auto auto; }
+    .answer-panel, .refs-panel { min-height: 320px; }
+    .answer-body, .refs-body { overflow: visible; }
+    .panel-body { overflow: visible; }
+  }
+  @media (max-width: 640px) {
+    .source { grid-template-columns: 22px minmax(0, 1fr); row-gap: 5px; }
+    .source-index { grid-row: 1 / span 3; }
+    .badge, .source-body, .view { grid-column: 2; }
+    .view { justify-self: start; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <div class="kicker">Machine Learning Essentials · 48 pages</div>
-    <h1>Ask the book a question.</h1>
-    <p class="lede">Answers come only from the book, with the page and source type behind every claim. If the book does not cover it, you will be told so. Tables and figures open next to the answer.</p>
-  </header>
 
-  <form id="ask-form">
-    <input id="question" type="text" name="question" autocomplete="off"
-           placeholder="e.g. Why does ridge regression keep weights small?" aria-label="Your question" required />
-    <button id="submit" type="submit">Ask</button>
-  </form>
+<div class="workspace">
+  <aside class="panel chat">
+    <div class="panel-head"><span>Chat</span></div>
 
-  <div class="examples" id="examples">
-    <button class="chip" type="button">Which algorithms scale poorly to big data?</button>
-    <button class="chip" type="button">A 70 m² house is 5 years old. What price does the model predict?</button>
-    <button class="chip" type="button">Does ridge regression set weights exactly to zero?</button>
-    <button class="chip" type="button">In Figure 7.1.1, income 50k and debt ratio 0.5: approve or reject?</button>
-    <button class="chip" type="button">What is the capital of France?</button>
+    <form id="ask-form" class="ask">
+      <label class="ask-label" for="question">Question</label>
+      <input id="question" type="text" name="question" autocomplete="off" maxlength="800"
+             placeholder="What do you want to know?" aria-label="Your question" required />
+      <button id="submit" type="submit">Ask <span aria-hidden="true">→</span></button>
+    </form>
+
+    <div class="chat-scroll">
+      <div id="examples">
+        <button class="example" type="button" data-question="Which algorithms scale poorly to big data?">
+          <span class="no">01</span><span>Which algorithms scale poorly to big data?</span>
+        </button>
+        <button class="example" type="button" data-question="A 70 m² house is 5 years old. What price does the model predict?">
+          <span class="no">02</span><span>A 70 m² house is 5 years old. What price does the model predict?</span>
+        </button>
+        <button class="example" type="button" data-question="Does ridge regression set weights exactly to zero?">
+          <span class="no">03</span><span>Does ridge regression set weights exactly to zero?</span>
+        </button>
+        <button class="example" type="button" data-question="In Figure 7.1.1, income 50k and debt ratio 0.5: approve or reject?">
+          <span class="no">04</span><span>In Figure 7.1.1, income 50k and debt ratio 0.5: approve or reject?</span>
+        </button>
+        <button class="example" type="button" data-question="What is the capital of France?">
+          <span class="no">05</span><span>What is the capital of France?</span>
+        </button>
+      </div>
+
+      <section class="history" id="history-wrap">
+        <div class="history-head">
+          <span class="label">Session</span>
+          <button class="link" id="clear-history" type="button" disabled>Clear</button>
+        </div>
+        <p class="history-empty" id="history-empty">No questions yet.</p>
+        <div id="history"></div>
+      </section>
+    </div>
+  </aside>
+
+  <div class="right-stack">
+    <section class="panel answer-panel" id="answer-panel">
+      <div class="panel-head">
+        <span>Answer</span>
+        <span class="meta" id="meta"></span>
+      </div>
+      <div class="panel-body answer-body">
+        <p class="status" id="status" aria-live="polite"></p>
+
+        <div class="empty" id="empty-state">
+          <h2 class="empty-title" id="empty-title">The book is open.</h2>
+          <p class="empty-hint" id="empty-hint">Ask a question.</p>
+        </div>
+
+        <section id="result" hidden aria-live="polite">
+          <div class="answer" id="answer"></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="panel refs-panel">
+      <div class="panel-head">
+        <span>Sources</span>
+        <span class="head-ref" id="plate-ref"></span>
+      </div>
+      <div class="panel-body refs-body">
+        <p class="refs-empty" id="refs-empty">Nothing to cite yet.</p>
+        <div id="sources"></div>
+        <article class="plate" id="preview-card" hidden>
+          <div class="preview" id="preview"></div>
+        </article>
+      </div>
+    </section>
   </div>
-
-  <p class="status" id="status" aria-live="polite"></p>
-
-  <section id="result" hidden>
-    <div class="layout" id="layout">
-      <div class="card" style="margin-bottom:14px">
-        <h2>Answer</h2>
-        <p class="answer" id="answer"></p>
-        <p class="meta" id="meta"></p>
-      </div>
-      <div class="card" style="margin-bottom:14px" id="preview-card" hidden>
-        <h2>Source preview</h2>
-        <div class="preview" id="preview"></div>
-      </div>
-    </div>
-    <div class="card">
-      <h2>Sources</h2>
-      <div id="sources"></div>
-    </div>
-  </section>
-
-  <section class="history" id="history-wrap" hidden>
-    <div class="history-head">
-      <h2>History — this browser tab only</h2>
-      <button class="link" id="clear-history" type="button">Clear</button>
-    </div>
-    <div id="history"></div>
-  </section>
-
-  <footer>Grounded retrieval over <em>Machine Learning Essentials</em>. Figures indexed once with vision; calculations run in Python. The timer measures the whole request, including retrieval.</footer>
-</main>
+</div>
 
 <script>
 const form = document.getElementById("ask-form");
 const input = document.getElementById("question");
 const submit = document.getElementById("submit");
 const status = document.getElementById("status");
+const emptyState = document.getElementById("empty-state");
+const emptyTitle = document.getElementById("empty-title");
+const emptyHint = document.getElementById("empty-hint");
 const result = document.getElementById("result");
-const layout = document.getElementById("layout");
 const answerEl = document.getElementById("answer");
 const metaEl = document.getElementById("meta");
 const sourcesEl = document.getElementById("sources");
+const refsEmpty = document.getElementById("refs-empty");
 const previewCard = document.getElementById("preview-card");
 const previewEl = document.getElementById("preview");
+const plateRef = document.getElementById("plate-ref");
 const historyWrap = document.getElementById("history-wrap");
 const historyEl = document.getElementById("history");
+const historyEmpty = document.getElementById("history-empty");
 const clearHistory = document.getElementById("clear-history");
 
 const history = [];
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const scrollBehavior = () => (reduceMotion.matches ? "auto" : "smooth");
+
+const EMPTY_TITLE = "The book is open.";
+const EMPTY_HINT = "Ask a question.";
+const REFS_EMPTY = "Nothing to cite yet.";
 
 document.getElementById("examples").addEventListener("click", (event) => {
-  if (event.target.classList.contains("chip")) {
-    input.value = event.target.textContent.trim();
-    form.requestSubmit();
-  }
+  const chip = event.target.closest(".example");
+  if (!chip || submit.disabled) return;
+  input.value = chip.dataset.question;
+  form.requestSubmit();
 });
 
 clearHistory.addEventListener("click", () => {
   history.length = 0;
   historyEl.innerHTML = "";
-  historyWrap.hidden = true;
+  historyEmpty.hidden = false;
+  clearHistory.disabled = true;
 });
 
 function escapeHtml(value) {
@@ -194,63 +524,111 @@ function escapeHtml(value) {
   }[ch]));
 }
 
+function inline(text) {
+  return text
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/\[(S\d+(?:\s*,\s*S\d+)*)\]/g, (_, group) =>
+      group.split(/\s*,\s*/).map((marker) => `<span class="cite">[${marker.slice(1)}]</span>`).join("")
+    );
+}
+
 function renderAnswer(text) {
-  let html = escapeHtml(text);
-  html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-  html = html.replace(/(^|\n)[*-] +/g, "$1• ");
-  return html.replace(/\[S(\d+)\]/g, '<span class="cite">[$1]</span>');
+  const lines = escapeHtml(text).split(/\r?\n/);
+  let html = "";
+  let paragraph = [];
+  let inList = false;
+
+  const flush = () => {
+    if (!paragraph.length) return;
+    html += `<p>${paragraph.map(inline).join("<br>")}</p>`;
+    paragraph = [];
+  };
+  const closeList = () => {
+    if (!inList) return;
+    html += "</ul>";
+    inList = false;
+  };
+
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line) {
+      flush();
+      closeList();
+      continue;
+    }
+    const bullet = line.match(/^[*-]\s+(.*)$/);
+    if (bullet) {
+      flush();
+      if (!inList) {
+        html += "<ul>";
+        inList = true;
+      }
+      html += `<li>${inline(bullet[1])}</li>`;
+    } else {
+      closeList();
+      paragraph.push(line);
+    }
+  }
+  flush();
+  closeList();
+  return html;
+}
+
+function metaFor(model, mode, elapsedMs) {
+  const seconds = (elapsedMs / 1000).toFixed(2);
+  return `${seconds}s / ${model || "unknown"} / ${mode || "hybrid"}`;
 }
 
 function sourceTitle(source) {
   return source.label || source.section;
 }
 
-function sourceDetail(source) {
-  return source.label
-    ? `Page ${source.page} · ${escapeHtml(source.section)}`
-    : `Page ${source.page}`;
-}
-
-function metaFor(data, elapsedMs) {
-  const model = data.model || "unknown";
-  const mode = data.mode || "hybrid";
-  const seconds = (elapsedMs / 1000).toFixed(2);
-  return `Answered in <b>${escapeHtml(seconds)} s</b> · model <b>${escapeHtml(model)}</b> · retrieval <b>${escapeHtml(mode)}</b>`;
-}
-
-function renderSources(sources, onView) {
+function renderSources(sources, onView, model) {
   sourcesEl.innerHTML = "";
   if (!sources.length) {
-    sourcesEl.innerHTML = '<p class="empty">No source: the book does not contain an answer to this question.</p>';
+    const empty = document.createElement("p");
+    empty.className = "empty-source";
+    empty.textContent = model === "python" ? "Worked out in Python." : "No source.";
+    sourcesEl.append(empty);
     return;
   }
-  for (const source of sources) {
+
+  sources.forEach((source, index) => {
     const row = document.createElement("div");
     row.className = "source";
+
+    const number = document.createElement("span");
+    number.className = "source-index";
+    number.textContent = String(index + 1).padStart(2, "0");
 
     const badge = document.createElement("span");
     badge.className = `badge ${source.type}`;
     badge.textContent = source.type;
 
     const body = document.createElement("div");
+    body.className = "source-body";
     const title = document.createElement("span");
-    title.className = "title";
+    title.className = "source-title";
     title.textContent = sourceTitle(source);
-    const detail = document.createElement("small");
-    detail.innerHTML = sourceDetail(source);
+    const detail = document.createElement("span");
+    detail.className = "source-detail";
+    detail.textContent = source.label
+      ? `p. ${source.page} / ${source.section}`
+      : `p. ${source.page}`;
     body.append(title, detail);
-    row.append(badge, body);
+
+    row.append(number, badge, body);
 
     if ((source.type === "table" || source.type === "figure") && source.label) {
       const view = document.createElement("button");
       view.type = "button";
       view.className = "view";
-      view.textContent = "View";
+      view.textContent = "View →";
       view.addEventListener("click", () => onView(source));
       row.append(view);
     }
     sourcesEl.append(row);
-  }
+  });
 }
 
 function tableElement(payload) {
@@ -262,6 +640,7 @@ function tableElement(payload) {
   const headRow = document.createElement("tr");
   for (const cell of payload.header) {
     const th = document.createElement("th");
+    th.scope = "col";
     th.textContent = cell;
     headRow.append(th);
   }
@@ -282,10 +661,9 @@ function tableElement(payload) {
 
   const caption = document.createElement("p");
   caption.className = "preview-caption";
-  caption.textContent = `${payload.label} · page ${payload.page} — ${payload.caption}`;
-  const wrap = document.createElement("div");
-  wrap.append(scroll, caption);
-  return wrap;
+  caption.textContent = payload.caption;
+  scroll.append(caption);
+  return scroll;
 }
 
 function figureElement(payload) {
@@ -304,18 +682,18 @@ function figureElement(payload) {
   }
   const caption = document.createElement("p");
   caption.className = "preview-caption";
-  caption.textContent = `${payload.label} · page ${payload.page} — ${payload.caption}`;
+  caption.textContent = payload.caption;
   wrap.append(caption);
   return wrap;
 }
 
-async function showPreview(source, { scroll = false } = {}) {
+async function showPreview(source) {
   const kind = source.type === "table" ? "table" : "figure";
   const url = `/preview/${kind}/${encodeURIComponent(source.label)}`;
-  previewEl.innerHTML = '<p class="empty">Loading source…</p>';
+
+  plateRef.textContent = `${source.label} / p. ${source.page}`;
+  previewEl.innerHTML = '<p class="empty">Loading…</p>';
   previewCard.hidden = false;
-  layout.classList.remove("single");
-  if (scroll) previewCard.scrollIntoView({ behavior: "smooth", block: "start" });
 
   try {
     const response = await fetch(url);
@@ -324,7 +702,7 @@ async function showPreview(source, { scroll = false } = {}) {
     previewEl.innerHTML = "";
     previewEl.append(kind === "table" ? tableElement(payload) : figureElement(payload));
   } catch (error) {
-    previewEl.innerHTML = '<p class="empty">This source preview could not be loaded.</p>';
+    previewEl.innerHTML = '<p class="empty">Preview unavailable.</p>';
   }
 }
 
@@ -334,7 +712,7 @@ function renderHistoryItem(item) {
   summary.textContent = item.question;
   details.append(summary);
 
-  const answer = document.createElement("p");
+  const answer = document.createElement("div");
   answer.className = "h-answer";
   answer.innerHTML = renderAnswer(item.answer);
   details.append(answer);
@@ -342,32 +720,41 @@ function renderHistoryItem(item) {
   if (item.sources.length) {
     const sources = document.createElement("p");
     sources.className = "h-src";
-    sources.textContent = "Sources: " + item.sources.map((s) => {
-      const name = s.label || s.section;
-      return `${name} (p${s.page}, ${s.type})`;
+    sources.textContent = "Sources: " + item.sources.map((source) => {
+      const name = source.label || source.section;
+      return `${name} (p. ${source.page})`;
     }).join("; ");
     details.append(sources);
   }
 
   const meta = document.createElement("p");
   meta.className = "h-meta";
-  meta.innerHTML = metaFor({ model: item.model, mode: item.mode }, item.elapsedMs);
+  meta.textContent = metaFor(item.model, item.mode, item.elapsedMs);
   details.append(meta);
   return details;
 }
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
+  if (submit.disabled) return;
+
   const question = input.value.trim();
   if (!question) return;
 
   submit.disabled = true;
-  status.textContent = "Searching the book…";
+  status.textContent = "";
   status.classList.remove("error");
+  emptyState.hidden = false;
+  emptyTitle.textContent = "Consulting the book…";
+  emptyHint.textContent = "Retrieving the relevant pages.";
   result.hidden = true;
+  metaEl.textContent = "";
+  sourcesEl.innerHTML = "";
   previewCard.hidden = true;
   previewEl.innerHTML = "";
-  layout.classList.add("single");
+  plateRef.textContent = "";
+  refsEmpty.textContent = "Reading…";
+  refsEmpty.hidden = false;
 
   const started = performance.now();
   try {
@@ -385,29 +772,42 @@ form.addEventListener("submit", async (event) => {
     const mode = response.headers.get("X-Retrieval-Mode") || "hybrid";
 
     answerEl.innerHTML = renderAnswer(data.answer);
-    metaEl.innerHTML = metaFor({ model, mode }, elapsedMs);
+    metaEl.textContent = metaFor(model, mode, elapsedMs);
 
     const previewSources = data.sources.filter(
-      (s) => (s.type === "table" || s.type === "figure") && s.label
+      (source) => (source.type === "table" || source.type === "figure") && source.label
     );
-    renderSources(data.sources, (source) => showPreview(source, { scroll: true }));
+    renderSources(data.sources, showPreview, model);
+    refsEmpty.hidden = true;
 
     if (previewSources.length) {
       await showPreview(previewSources[0]);
     } else {
       previewCard.hidden = true;
-      layout.classList.add("single");
+      plateRef.textContent = "";
     }
 
     result.hidden = false;
+    emptyState.hidden = true;
     status.textContent = "";
+
+    if (window.innerWidth <= 1000) {
+      document.getElementById("answer-panel").scrollIntoView({ behavior: scrollBehavior(), block: "start" });
+    }
 
     history.unshift({ question, answer: data.answer, sources: data.sources, model, mode, elapsedMs });
     historyEl.prepend(renderHistoryItem(history[0]));
-    historyWrap.hidden = false;
+    historyEmpty.hidden = true;
+    clearHistory.disabled = false;
   } catch (error) {
     status.textContent = error.message || "Something went wrong. Is the API running?";
     status.classList.add("error");
+    emptyTitle.textContent = EMPTY_TITLE;
+    emptyHint.textContent = EMPTY_HINT;
+    emptyState.hidden = false;
+    result.hidden = true;
+    refsEmpty.textContent = REFS_EMPTY;
+    refsEmpty.hidden = false;
   } finally {
     submit.disabled = false;
     input.focus();

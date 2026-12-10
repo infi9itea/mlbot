@@ -16,10 +16,11 @@ from app.rag.calc import calculate
 from app.rag.retrieve import Retrieved, get_retriever
 
 REFUSAL = "The book does not cover this."
-CITATION_RE = re.compile(r"\[S(\d+)\]")
+CITATION_RE = re.compile(r"\[(S\d+(?:\s*,\s*S\d+)*)\]")
+CITATION_NUMBER_RE = re.compile(r"S(\d+)")
 # Some model runs cite as [1] instead of [S1]. Normalize before mapping, so a
 # citation always resolves to the passage the model actually used.
-BARE_CITATION_RE = re.compile(r"\[(\d+)\]")
+BARE_CITATION_RE = re.compile(r"\[(\d+(?:\s*,\s*\d+)*)\]")
 
 SYSTEM = """You are the question-answering engine for the book "Machine Learning Essentials".
 
@@ -79,15 +80,16 @@ def cited_sources(answer: str, mapping: dict[str, dict], hits: list[Retrieved]) 
     sources: list[dict] = []
     seen: set[tuple] = set()
     for match in CITATION_RE.finditer(answer):
-        key = f"S{match.group(1)}"
-        chunk = mapping.get(key)
-        if not chunk:
-            continue
-        marker = (chunk["section"], chunk["page"], chunk["type"], chunk["label"])
-        if marker in seen:
-            continue
-        seen.add(marker)
-        sources.append(source_dict(chunk))
+        for number in CITATION_NUMBER_RE.findall(match.group(1)):
+            key = f"S{number}"
+            chunk = mapping.get(key)
+            if not chunk:
+                continue
+            marker = (chunk["section"], chunk["page"], chunk["type"], chunk["label"])
+            if marker in seen:
+                continue
+            seen.add(marker)
+            sources.append(source_dict(chunk))
     if not sources and hits:
         # A grounded answer with no citation is still better with its source than
         # with none; attach the best passage rather than pretending it is unsourced.
@@ -103,7 +105,11 @@ def is_refusal(text: str) -> bool:
 def normalize_citations(text: str) -> str:
     """Rewrite bare ``[1]`` citations to the prompt's ``[S1]`` form."""
 
-    return BARE_CITATION_RE.sub(r"[S\1]", text)
+    def repl(match: re.Match[str]) -> str:
+        numbers = [part.strip() for part in match.group(1).split(",")]
+        return "[" + ", ".join(f"S{number}" for number in numbers) + "]"
+
+    return BARE_CITATION_RE.sub(repl, text)
 
 
 IDENTIFIER_RE = re.compile(

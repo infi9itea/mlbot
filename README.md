@@ -138,7 +138,7 @@ them.
 .venv\Scripts\python.exe -m pytest -q
 ```
 
-31 unit tests cover the calculator, table reconstruction, chunk integrity,
+32 unit tests cover the calculator, table reconstruction, chunk integrity,
 the API contract, source previews, citation normalization, table/row resolution
 and the known-good numbers. The 27-question end-to-end suite is in
 `data/questions.json` and is run with:
@@ -202,7 +202,7 @@ data/
 scripts/
   evaluate.py        end-to-end evaluation
 web/index.html       demo page
-tests/               31 unit tests
+tests/               32 unit tests
 Dockerfile           reads $PORT; used by Render or Cloud Run
 render.yaml          free Render blueprint with secrets and limits
 ```
@@ -232,15 +232,15 @@ eight mistakes made while building this, are in [TEST_REPORT.md](TEST_REPORT.md)
 
 ## Reading the code
 
-[CODE_TOUR.md](CODE_TOUR.md) traces one question through every module, lists the
-decisions worth defending and suggests experiments that make each behaviour
-visible.
+[ARCHITECTURE.md](ARCHITECTURE.md) traces one question through extraction,
+chunking, retrieval, calculation and answer generation, and records the
+decisions worth defending.
 
 ## AI use
 
 AI tools wrote most of the code, all figure descriptions and the first drafts
 of these documents, under human direction and review. The exact split, the
-prompts used and the mistakes that were caught are documented in
-[AI_USAGE.md](AI_USAGE.md) and [BUILD_LOG.md](BUILD_LOG.md). The table and
-figure checks are in [VERIFICATION.md](VERIFICATION.md).
+prompts used and the mistakes that were caught are in
+[AI_USAGE.md](AI_USAGE.md). The table and figure checks are in
+[VERIFICATION.md](VERIFICATION.md).
 

@@ -6,7 +6,13 @@ from pathlib import Path
 import pytest
 
 from app.config import settings
-from app.rag.answer import REFUSAL, ensure_named_source, normalize_citations, source_dict
+from app.rag.answer import (
+    REFUSAL,
+    cited_sources,
+    ensure_named_source,
+    normalize_citations,
+    source_dict,
+)
 from app.rag.calc import calculate, evaluate
 from app.rag.chunk import build_chunks
 from app.rag.retrieve import Retrieved, diversify, get_retriever, is_row_chunk
@@ -193,6 +199,21 @@ def test_bare_citations_are_normalized_to_s_form():
     )
     assert normalize_citations("No citation here.") == "No citation here."
     assert normalize_citations("[1][2]") == "[S1][S2]"
+    assert normalize_citations("Both apply [1, 3].") == "Both apply [S1, S3]."
+
+
+def test_grouped_citations_map_every_source():
+    mapping = {
+        "S1": {"section": "A.1 Guide", "page": 47, "type": "table", "label": "Table A.1.1"},
+        "S3": {"section": "A.1 Guide", "page": 47, "type": "text", "label": ""},
+    }
+
+    sources = cited_sources("Kernel SVM and k-NN are slow [S1, S3].", mapping, [])
+
+    assert [(source["type"], source["label"]) for source in sources] == [
+        ("table", "Table A.1.1"),
+        ("text", ""),
+    ]
 
 
 def test_named_table_is_always_a_source():

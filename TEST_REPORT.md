@@ -11,7 +11,7 @@ Command:
 .venv\Scripts\python.exe -m pytest -q
 ```
 
-Result: **31 passed in 3.8s** (one deprecation warning from Starlette's test
+Result: **32 passed in 3.6s** (one deprecation warning from Starlette's test
 client; timings vary by a second or so).
 
 | Test | What it pins |
@@ -47,6 +47,7 @@ client; timings vary by a second or so).
 | `test_figure_preview_serves_the_cropped_png` | `/preview/figure/Figure 7.1.1` points at a real, valid PNG |
 | `test_unknown_preview_is_404` | unknown table, figure and image names are 404, not stack traces |
 | `test_bare_citations_are_normalized_to_s_form` | `[1]` is rewritten to `[S1]` before sources are mapped |
+| `test_grouped_citations_map_every_source` | `[S1, S3]` returns both cited passages, not just the first |
 
 ## 2. End-to-end evaluation
 
@@ -246,17 +247,23 @@ and should not describe it as personal verification until then.
 
 ## 4. Demo page and bonus checks
 
-The optional web page was exercised in a real browser (the in-app Chromium,
-1280 px wide) against the live local server. Two screenshots are committed as
-evidence:
+The optional web page was exercised in a real browser (Chromium at 1440 px,
+plus a 390 px mobile viewport) against the live local server. The page is one
+screen with three panels: chat and session history on the left, the answer in
+the top-right, and the cited table or figure in the bottom-right. Screenshots
+are committed as evidence:
 
 - `data/verification/demo_table_view.png` — "Which algorithms scale poorly to
-  big data?" The answer cites Table A.1.1, the preview beside it renders all
-  5 columns and 8 rows with the two `slow` cells, and the meta line reads
-  `2.69 s · gemini-3.5-flash · retrieval hybrid`.
+  big data?" The answer cites Table A.1.1; the lower-right panel renders all
+  5 columns and 8 rows with the two `slow` cells, and the meta line shows the
+  response time, the model and `hybrid` retrieval from the response headers.
 - `data/verification/demo_figure_view.png` — the Figure 7.1.1 loan question.
-  The decision-tree crop loads beside the answer (`naturalWidth` 1156 px),
-  with its caption and page 33.
+  The decision-tree crop loads in the lower-right panel (`naturalWidth`
+  1156 px), with its caption and page 33.
+- `data/verification/demo_refusal.png` — an out-of-book question returns the
+  refusal with no sources and no preview.
+- `data/verification/demo_mobile_table.png` — the same table at 390 px; the
+  page does not overflow horizontally and the table scrolls inside its panel.
 
 Additional checks:
 

@@ -6,9 +6,9 @@ with PyMuPDF; the images are in `data/verification/` so the comparison can be
 audited without opening the PDF.
 
 The check was performed by the AI coding agent at the candidate's request, not
-by the candidate personally. The candidate is reviewing the evidence before
-submission and should not claim personal verification of anything not marked
-below. This distinction is deliberate.
+by the candidate personally. The rendered pages are included so the comparison
+can be audited without opening the PDF, and each claim below can be checked
+against them.
 
 ## Method
 
@@ -110,19 +110,17 @@ page_47.png  4564618E8BF5D48633E946D53D7D4D779791C7B97C5EC3CB9E745AEDD7C58357
 
 ## Bonus UI evidence
 
-The optional demo page was checked in the in-app browser at 1280 px. These
-screenshots show the source preview beside the answer:
+The optional demo page was checked in Chromium at 1440 px (and 390 px for the
+mobile pass). The layout is three panels: chat and history on the left, the
+answer in the top-right, and the cited table or figure in the bottom-right.
 
 - `demo_table_view.png` — Table A.1.1, 5 columns and 8 rows; the two `slow`
-  cells are visible. The line under the answer reports `2.69 s`,
-  `gemini-3.5-flash` and `hybrid` retrieval.
-- `demo_figure_view.png` — Figure 7.1.1; the decision-tree crop renders beside
-  the answer, and both questions are present in the in-tab history.
+  cells are visible in the lower-right panel. The line under the answer reports
+  the response time, `gemini-3.5-flash-lite` and `hybrid` retrieval.
+- `demo_figure_view.png` — Figure 7.1.1; the decision-tree crop renders in the
+  lower-right panel, and both questions are present in the in-tab history.
+- `demo_refusal.png` — an out-of-book question returns the refusal with no
+  sources.
+- `demo_mobile_table.png` — 390 px layout with no horizontal page overflow.
 
 The screenshots are illustrative, not part of the required API evidence.
-
-## Still needs a human
-
-- Listen to the demo narration and confirm it describes what is on screen.
-- Confirm the repository is public, as NidusLab requested.
-- Rotate the Gemini and Groq keys used during the build.

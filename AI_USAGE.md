@@ -48,15 +48,13 @@ The book itself is the only external content in the repository.
 - Asked the agent to complete the table and figure verification; the rendered
   pages and cell-by-cell record are in `VERIFICATION.md`. I am reviewing that
   evidence, walking through the code and recording the demo before submitting.
-  Anything not marked as reviewed in `TASKS_FOR_YOU.md` is still my
-  responsibility, not a claim.
+  Anything I have not reviewed is still my responsibility, not a claim.
 
 I am not claiming that I typed the implementation or that I have already
 checked every cell. The honest split is: the agent drafted the code and ran the
 experiments; I set the direction and own the final verification. At the time of
 writing I have not rewritten implementation code myself; I am walking through
-each module with `CODE_TOUR.md` and will change anything I cannot explain or
-defend.
+each module and will change anything I cannot explain or defend.
 
 ## An AI idea I did not accept
 
@@ -140,7 +138,7 @@ These are real failures from the build, not hypotheticals. More detail is in
   in `data/questions.json` were checked against the PDF during the build, and I
   am re-checking the set before submission.
 - It did not verify the figure descriptions against the images; that is a human
-  task, listed in `TASKS_FOR_YOU.md`.
+  task that I am completing before submission.
 - It did not change the repository visibility, rotate the API keys or record the
   video.
 
@@ -148,6 +146,6 @@ These are real failures from the build, not hypotheticals. More detail is in
 
 I used an AI coding agent, the Gemini API and a Groq text fallback as described
 above. The requirements, constraints and final decisions are mine. Before
-submitting I will walk through every module, check the tables and figures listed
-in `TASKS_FOR_YOU.md`, and record anything I could not verify. I will not claim
-more than that checklist shows.
+submitting I will walk through every module, check the tables and figures I
+marked for review, and record anything I could not verify. I will not claim
+more than I have checked myself.
