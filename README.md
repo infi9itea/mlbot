@@ -122,12 +122,29 @@ things for a reviewer:
 
 - **Source next to the answer.** When a source is a table or figure, the page
   fetches its preview and shows the reconstructed table, or the cropped figure
-  image, beside the answer. The source row keeps a **View** button.
+  image, in the lower-right panel. The source row keeps a **View** button.
 - **Session history.** Every question in the current browser tab is kept in
-  memory in a collapsible list, with a **Clear** button. Reloading starts a new
-  session; nothing is stored server-side.
-- **Speed and model line.** The page displays the elapsed request time and the
-  answering model from the response headers, e.g. `2.04 s · gemini-3.5-flash`.
+  memory in a collapsible list in the left panel, with a **Clear** button.
+  Reloading starts a new session; nothing is stored server-side.
+- **Speed and model line.** The answer panel header shows the elapsed request
+  time and the answering model from the response headers, e.g.
+  `2.04 s · gemini-3.5-flash`.
+
+The page is one screen with three panels: chat and history on the left, the
+answer in the top-right, and the cited source in the bottom-right.
+
+### Screenshots
+
+| Empty state | Table answer |
+|---|---|
+| ![Demo page empty state](data/verification/demo_home.png) | ![Table A.1.1 answer and preview](data/verification/demo_table_view.png) |
+
+| Figure answer | Mobile (390 px) |
+|---|---|
+| ![Figure 7.1.1 answer and preview](data/verification/demo_figure_view.png) | ![Table answer at 390 px](data/verification/demo_mobile_table.png) |
+
+The calculator and refusal states are also in
+[`data/verification/`](data/verification/).
 
 These extras are optional: the API and the required JSON contract work without
 them.
@@ -195,7 +212,7 @@ data/
   extracted.json     41 headings, 15 tables, 18 figures
   figures/           rendered crops (committed)
   figures.json       vision descriptions (committed)
-  verification/      rendered source pages used for the manual table checks
+  verification/      rendered source pages and demo-page screenshots
   chunks.json        429 chunks
   index/             prebuilt FAISS + BM25 index
   questions.json     27-question evaluation set
